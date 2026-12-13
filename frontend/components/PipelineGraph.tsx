@@ -36,15 +36,15 @@ const EDGES: [string, string, string | undefined, string, string][] = [
 ];
 
 const KIND: Record<Kind, { chip: string; tag: string }> = {
-  code: { chip: "#9AA0A6", tag: "CODE" }, model: { chip: "#19D3A3", tag: "MODEL" }, human: { chip: "#FFFFFF", tag: "PERSON" }, loop: { chip: "#F0A35E", tag: "LOOP" },
+  code: { chip: "#9AA0A6", tag: "CODE" }, model: { chip: "#6366F1", tag: "MODEL" }, human: { chip: "#FFFFFF", tag: "PERSON" }, loop: { chip: "#F0A35E", tag: "LOOP" },
 };
 type Status = "idle" | "active" | "done" | "error";
 const HANDLE = { background: "transparent", width: 6, height: 6, border: "none", opacity: 0 } as const;
 
 function Step({ data }: NodeProps<Node<{ id: string; status: Status; selected?: boolean; count?: number }>>) {
   const info = NODE_INFO[data.id]; const k = KIND[info.kind]; const st = data.status; const Icon = info.icon;
-  const ring = st === "active" ? "border-[#19D3A3] node-active" : st === "done" ? "border-[#19B88F]/60" : st === "error" ? "border-[#FF6B5E]" : "border-[#23292E]";
-  const led = st === "active" ? "#19D3A3" : st === "done" ? "#19B88F" : st === "error" ? "#FF6B5E" : "#3A4248";
+  const ring = st === "active" ? "border-[#6366F1] node-active" : st === "done" ? "border-[#4F46E5]/60" : st === "error" ? "border-[#FF6B5E]" : "border-[#23292E]";
+  const led = st === "active" ? "#6366F1" : st === "done" ? "#4F46E5" : st === "error" ? "#FF6B5E" : "#3A4248";
   return (
     <div className={`w-[190px] rounded-xl border bg-gradient-to-b from-[#13171A] to-[#0C0F11] px-3.5 py-3 transition-all duration-300 ${ring} ${data.selected ? "ring-2 ring-white/70" : ""}`}>
       <Handle id="tl" type="target" position={Position.Left} style={HANDLE} />
@@ -115,10 +115,10 @@ export default function PipelineGraph({ steps, running, height = 380, selectable
   const edges: Edge[] = useMemo(() => EDGES.map(([s, t, label, sh, th], i) => {
     let used = false, live = false;
     for (let j = 1; j < shown.length; j++) if (shown[j - 1] === s && shown[j] === t) { used = true; if (j === shown.length - 1 && activeNode) live = true; }
-    const col = live ? "#19D3A3" : used ? "#19B88F" : "#3A4248";
+    const col = live ? "#6366F1" : used ? "#4F46E5" : "#3A4248";
     return { id: `e${i}`, source: s, target: t, sourceHandle: sh, targetHandle: th, label, className: live ? "flow-active" : "", type: "smoothstep",
       style: { stroke: col, strokeWidth: used || live ? 2.6 : 1.8, filter: used || live ? `drop-shadow(0 0 4px ${col})` : undefined },
-      labelStyle: { fontSize: 10.5, fontWeight: 700, fill: used ? "#9AF0D6" : "#9AA3AB" }, labelBgPadding: [7, 4], labelBgBorderRadius: 6,
+      labelStyle: { fontSize: 10.5, fontWeight: 700, fill: used ? "#C7D2FE" : "#9AA3AB" }, labelBgPadding: [7, 4], labelBgBorderRadius: 6,
       labelBgStyle: { fill: "#0F1316", stroke: "#2A3238", strokeWidth: 1 },
       markerEnd: { type: MarkerType.ArrowClosed, color: col, width: 14, height: 14 } } as Edge;
   }), [shown, activeNode]);

@@ -1,32 +1,37 @@
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/inter-tight";
-@import "@fontsource/instrument-serif/400-italic.css";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource-variable/jetbrains-mono";
 @import "@xyflow/react/dist/style.css";
 @tailwind base; @tailwind components; @tailwind utilities;
 @layer base {
   html { @apply bg-sand-100; }
-  body { @apply bg-sand-100 text-ink font-sans antialiased text-[14px] leading-[1.55]; font-feature-settings: "tnum", "cv11", "ss01"; }
-  h1, h2, h3 { @apply font-display font-bold tracking-[-0.035em]; }
-  ::selection { background: #C5EEDF; }
+  body { background:
+      radial-gradient(900px 520px at 8% -5%, rgba(99,102,241,.20), transparent 60%),
+      radial-gradient(800px 480px at 95% 5%, rgba(236,72,153,.14), transparent 60%),
+      radial-gradient(900px 600px at 70% 100%, rgba(56,189,248,.16), transparent 60%),
+      #F7F7FC;
+    background-attachment: fixed; }
+  body { @apply text-ink font-sans antialiased text-[14px] leading-[1.55]; font-feature-settings: "tnum"; }
+  h1, h2, h3 { @apply font-semibold tracking-tight; }
+  ::selection { background: #E0E3FF; }
 }
 @layer components {
-  .card { @apply bg-white border border-sand-300 rounded-xl p-5; }
+  .card { @apply rounded-2xl p-5 border border-white/70 bg-white/60 backdrop-blur-xl transition duration-300 hover:-translate-y-0.5; box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 8px 30px -12px rgba(79,70,229,.18); animation: rise .5s ease both; }
+  .glass { @apply border border-white/70 bg-white/60 backdrop-blur-xl; }
+  .hero { background: linear-gradient(135deg,#4F46E5 0%,#7C3AED 55%,#EC4899 120%); box-shadow: 0 20px 50px -18px rgba(79,70,229,.55); }
   .card-flat { @apply bg-sand-100 border border-sand-200 rounded-lg p-4; }
-  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold bg-ink-nav text-white transition hover:bg-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed; }
-  .btn-accent { @apply btn bg-gold text-ink hover:bg-[#2BE8B8]; }
-  .btn-ghost { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold bg-white text-ink border border-sand-300 transition hover:bg-sand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-40 disabled:cursor-not-allowed; }
-  .input { @apply w-full bg-white border border-sand-300 rounded-md px-3 py-2 text-[14px] placeholder:text-ink-mute/70 transition focus:outline-none focus:border-ink-nav focus:ring-2 focus:ring-gold/60; }
-  .label { @apply block font-mono text-[10.5px] font-medium uppercase tracking-[.14em] text-ink-mute mb-1.5; }
-  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[.18em] text-gold; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold bg-ink text-white transition hover:bg-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-accent { @apply btn bg-gold text-white hover:bg-cloud-700; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-[13px] font-semibold bg-white text-ink border border-sand-300 transition hover:bg-sand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-40 disabled:cursor-not-allowed; }
+  .input { @apply w-full bg-white/70 backdrop-blur border border-sand-300 rounded-md px-3 py-2 text-[14px] placeholder:text-ink-mute/70 transition focus:outline-none focus:border-ink-nav focus:ring-2 focus:ring-gold/60; }
+  .label { @apply block text-[12px] font-semibold text-ink-mute mb-1.5; }
+  .eyebrow { @apply text-[12px] font-semibold text-gold; }
   .pill { @apply inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11.5px] font-semibold; }
-  .tag { @apply inline-block rounded bg-sand-100 text-ink-soft px-1.5 py-0.5 text-[11px] font-medium border border-sand-200 font-mono; }
-  .th { @apply text-left font-mono text-[10.5px] font-medium uppercase tracking-[.12em] text-ink-mute py-2; }
+  .tag { @apply inline-block rounded bg-sand-100 text-ink-soft px-1.5 py-0.5 text-[11px] font-medium border border-sand-200 ; }
+  .th { @apply text-left text-[12px] font-semibold text-ink-mute py-2; }
   .skeleton { @apply animate-pulse bg-sand-200 rounded-lg; }
   .react-flow__attribution { display: none; }
 }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes dash { to { stroke-dashoffset: -20; } }
-@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(25,211,163,.65); } 100% { box-shadow: 0 0 0 14px rgba(25,211,163,0); } }
+@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(79,70,229,.65); } 100% { box-shadow: 0 0 0 14px rgba(79,70,229,0); } }
 .flow-active { stroke-dasharray: 6 4; animation: dash .6s linear infinite; }
 .node-active { animation: pulseRing 1.1s ease-out infinite; }

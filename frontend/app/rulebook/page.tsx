@@ -54,7 +54,7 @@ export default function Rulebook() {
                 <span className="text-[13px] text-ink-soft">Agreement {(diff.metrics.verdict_agreement * 100).toFixed(0)}% <span className="text-ink-mute">(active {(diff.active_metrics.verdict_agreement * 100).toFixed(0)}%)</span> · hard false passes {diff.metrics.hard_false_passes}</span></div>
               {diff.flips.length === 0 ? <p className="text-ink-mute">No ad changes verdict.</p> :
                 <table className="w-full"><thead><tr><th className="th">Ad</th><th className="th">Verdict</th><th className="th">Rule responsible</th></tr></thead><tbody>
-                  {diff.flips.map((f: any) => <tr key={f.ad_id} className="border-t border-sand-200"><td className="py-2 font-mono text-[12px]">{f.ad_id}</td><td><span className="inline-flex items-center gap-1.5"><Chip v={f.from} /> → <Chip v={f.to} /></span></td><td className="text-ink-soft">{f.rules.map((r: any) => `${r.rule_id}: ${r.from} → ${r.to}`).join(", ")}</td></tr>)}</tbody></table>}
+                  {diff.flips.map((f: any) => <tr key={f.ad_id} className="border-t border-sand-200"><td className="py-2  text-[12px]">{f.ad_id}</td><td><span className="inline-flex items-center gap-1.5"><Chip v={f.from} /> → <Chip v={f.to} /></span></td><td className="text-ink-soft">{f.rules.map((r: any) => `${r.rule_id}: ${r.from} → ${r.to}`).join(", ")}</td></tr>)}</tbody></table>}
             </div>}
             {cur.rules.map((r: any) => {
               const k = r.rubric ? "rubric" : "params"; const ek = r.id + k; const dirty = edit[ek] !== undefined;
@@ -65,7 +65,7 @@ export default function Rulebook() {
                     <Chip tone={kindTone(r.kind)}>{r.kind}</Chip><span className="tag">{r.check}</span>{r.severity === "warn" && <span className="tag">warn only</span>}
                   </div>
                   {r.source_sentence && <p className="text-[12.5px] text-ink-mute italic">“{r.source_sentence}”</p>}
-                  <textarea className={`input ${r.rubric ? "" : "font-mono text-[12px]"}`} rows={r.rubric ? 2 : 3} defaultValue={r.rubric ?? JSON.stringify(r.params)} onChange={(e) => setEdit({ ...edit, [ek]: e.target.value })} />
+                  <textarea className={`input ${r.rubric ? "" : " text-[12px]"}`} rows={r.rubric ? 2 : 3} defaultValue={r.rubric ?? JSON.stringify(r.params)} onChange={(e) => setEdit({ ...edit, [ek]: e.target.value })} />
                   {dirty && <button className="btn-accent" onClick={() => save(r.id, k, edit[ek])}>Save as draft</button>}
                   <div className="grid sm:grid-cols-2 gap-2 text-[12.5px]">
                     {r.examples.map((e: any, i: number) => <div key={i} className={`rounded-xl px-3 py-2 ${e.label === "pass" ? "bg-ok-bg/70" : "bg-bad-bg/70"}`}><span className={`font-semibold uppercase text-[10.5px] tracking-wider ${e.label === "pass" ? "text-ok" : "text-bad"}`}>{e.label}</span><br />{e.text}</div>)}

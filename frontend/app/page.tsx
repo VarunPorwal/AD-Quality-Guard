@@ -22,21 +22,21 @@ export default function Home() {
 
   return (
     <>
-      <PageHeader eyebrow="Home" title="Is your ad ready to _go live?_"
+      <PageHeader eyebrow="Home" title="Is your ad ready to go live?"
         sub="Paste your ad. In seconds you get a clear pass or fail, the reason, and a fix you can accept with one click. Nothing goes out without a person's approval." />
       <Err e={err} />
       <div className="grid md:grid-cols-2 gap-4">
-        <Link href="/review" className="group rounded-xl bg-[#060708] text-white p-7 flex flex-col justify-between min-h-[190px] hover:bg-[#0F1316] transition">
-          <Sparkles className="text-gold" size={22} />
+        <Link href="/review" className="group rounded-2xl hero text-white p-7 flex flex-col justify-between min-h-[190px] hover:-translate-y-1 transition duration-300 relative overflow-hidden">
+          <span className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/15 blur-2xl" /><Sparkles className="text-white relative" size={24} />
           <div>
-            <div className="font-display font-semibold text-[30px] tracking-[-0.035em] leading-tight">Check a new ad</div>
-            <div className="text-white/55 text-[14px] mt-1 flex items-center gap-1.5">Takes about 10 seconds <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></div>
+            <div className="font-semibold text-[26px] leading-tight">Check a new ad</div>
+            <div className="text-white/80 text-[14px] mt-1 flex items-center gap-1.5">Takes about 10 seconds <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></div>
           </div>
         </Link>
-        <Link href="/queue" className="group rounded-xl border border-sand-300 bg-white p-7 flex flex-col justify-between min-h-[190px] hover:border-ink transition">
+        <Link href="/queue" className="group rounded-2xl glass p-7 flex flex-col justify-between min-h-[190px] hover:-translate-y-1 hover:shadow-pop transition duration-300">
           <ClipboardCheck className="text-cloud-700" size={22} />
           <div>
-            <div className="font-display font-semibold text-[30px] tracking-[-0.035em] leading-tight">
+            <div className="font-semibold text-[26px] leading-tight">
               {q.length ? <><span className="text-cloud-700">{q.length}</span> waiting for you</> : "Nothing waiting"}
             </div>
             <div className="text-ink-mute text-[14px] mt-1 flex items-center gap-1.5">{q.length ? "Approve, edit or send back" : "You're all caught up"} <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></div>

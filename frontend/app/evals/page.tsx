@@ -37,10 +37,10 @@ export default function Evals() {
         <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6">
           <div className="card"><h3 className="text-[18px] mb-3">Disagreements <span className="text-ink-mute font-sans text-[14px]">({m.disagreements.length})</span></h3>
             {m.disagreements.length === 0 ? <p className="text-ink-mute">None. The judge matched every label.</p> : m.disagreements.map((d: any, i: number) => (
-              <div key={i} className="border-t border-sand-200 py-2.5 text-[13px]"><span className="font-mono text-[12px] mr-2">{name(d.rule_id)}</span>expected <Chip v={d.expected} /> got <Chip v={d.predicted} />
+              <div key={i} className="border-t border-sand-200 py-2.5 text-[13px]"><span className=" text-[12px] mr-2">{name(d.rule_id)}</span>expected <Chip v={d.expected} /> got <Chip v={d.predicted} />
                 <div className="text-ink-mute mt-1">{d.reason} {d.evidence && <mark className="bg-[#FFE9A8] rounded px-1">{d.evidence}</mark>}</div></div>))}</div>
           <div className="card"><h3 className="text-[18px] mb-4">Run history</h3>
-            <div className="flex items-end gap-1.5 h-28">{[...runs].reverse().map((r) => <div key={r.id} title={`${pct(r.metrics.verdict_agreement)} · rulebook v${r.rulebook_version}`} className="flex-1 max-w-6 bg-mist-300 hover:bg-[#19D3A3] rounded-t-md" style={{ height: `${Math.max(4, r.metrics.verdict_agreement * 100)}%` }} />)}</div>
+            <div className="flex items-end gap-1.5 h-28">{[...runs].reverse().map((r) => <div key={r.id} title={`${pct(r.metrics.verdict_agreement)} · rulebook v${r.rulebook_version}`} className="flex-1 max-w-6 bg-mist-300 hover:bg-[#6366F1] rounded-t-md" style={{ height: `${Math.max(4, r.metrics.verdict_agreement * 100)}%` }} />)}</div>
             <p className="text-[12px] text-ink-mute mt-2">Agreement per run, oldest to newest · prompts {run.prompt_version}</p></div>
         </div>
       </div>}
@@ -55,7 +55,7 @@ function RuleBars({ per, name }: { per: Record<string, any>; name: (id: string) 
   const [hov, setHov] = useState<string | null>(null);
   const rows = Object.entries(per).sort((a: any, b: any) => (a[1].agreement ?? 2) - (b[1].agreement ?? 2));
   const h: any = hov ? per[hov] : null;
-  const col = (a: number | null) => (a == null ? "#CFCBC2" : a >= 0.95 ? "#17704F" : a >= 0.85 ? "#D9A441" : "#C2410C");
+  const col = (a: number | null) => (a == null ? "#CFCBC2" : a >= 0.95 ? "#15803D" : a >= 0.85 ? "#D9A441" : "#C2410C");
   return (
     <div className="card">
       <div className="flex items-end justify-between flex-wrap gap-2 mb-4">
