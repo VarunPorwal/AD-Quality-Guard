@@ -246,9 +246,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         r = svc.weekly_report(ctx(), s); return {"summary": r.summary, "stats": r.stats}
 
     @app.get("/audit")
-    def audit_list(s: Session = Depends(session), _=Depends(auth.require(*auth.LEAD))):
-        return [{"at": a.at, "actor": a.actor, "event": a.event, "entity": a.entity, "entity_id": a.entity_id, "data": a.data}
-                for a in s.scalars(select(db.AuditLog).order_by(db.AuditLog.id.desc()).limit(100))]
+    def audit_list(limit: int = 200, s: Session = Depends(session), _=Depends(auth.require(*auth.LEAD))):
+        """Activity feed for leads. Adds the ad headline to review events and the test result to eval runs."""
+        out = []
+        for a in s.scalars(select(db.AuditLog).order_by(db.AuditLog.id.desc()).limit(max(1, min(limit, 500)))):
+            item = {"at": a.at, "actor": a.actor, "event": a.event, "entity": a.entity, "entity_id": a.entity_id, "data": a.data}
+            if a.entity == "review" and (rev := s.get(db.Review, a.entity_id)) is not None:
+                ad = s.get(db.Ad, rev.ad_id)
+                item["headline"] = ad.headline if ad else None
+            elif a.entity == "eval" and (run := s.get(db.EvalRun, a.entity_id)) is not None:
+                item["eval"] = {k: run.metrics.get(k) for k in ("verdict_agreement", "hard_false_passes", "n_ads", "provider")}
+            out.append(item)
+        return out
 
     return app
 

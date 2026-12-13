@@ -6,7 +6,7 @@ import { ArrowRight, Cloud } from "lucide-react";
 import { api } from "@/lib/api";
 
 const NAV: [string, string][] = [["/overview", "Home"], ["/review", "Check an ad"], ["/queue", "Waiting for you"], ["/rulebook", "Rules"]];
-const ADMIN: [string, string][] = [["/dashboard", "Impact"], ["/evals", "Accuracy"], ["/workflow", "How it works"]];
+const ADMIN: [string, string][] = [["/dashboard", "Impact"], ["/evals", "Accuracy"], ["/activity", "Activity"], ["/workflow", "How it works"]];
 const ROLES: [string, string][] = [["creative_lead", "Creative lead"], ["reviewer", "Reviewer"], ["viewer", "Viewer"]];
 
 /** Wordmark: serif name with a small cloud, like a consumer sleep brand. */

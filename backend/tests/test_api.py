@@ -99,3 +99,10 @@ def test_audit_is_append_only(c):
         s.add(db.AuditLog(actor="t", event="e", entity="x", entity_id="1")); s.commit()
         a = s.scalar(__import__("sqlalchemy").select(db.AuditLog)); a.actor = "x"
         with pytest.raises(RuntimeError): s.commit()
+
+
+def test_audit_feed_enriches_reviews(c):
+    c.post("/reviews", data=GOOD, headers=H(c))
+    feed = c.get("/audit", headers=H(c)).json()
+    assert any(e["entity"] == "review" and e.get("headline") == GOOD["headline"] for e in feed)
+    assert c.get("/audit", headers=H(c, "viewer")).status_code == 403
