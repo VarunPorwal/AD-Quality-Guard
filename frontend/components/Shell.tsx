@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, BarChart3, BookOpen, Cloud, FilePen, GitBranch, History, Home, Inbox, Target } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, Cloud, FilePen, GitBranch, History, Home, Inbox, Moon, Sun, Target } from "lucide-react";
 import { api } from "@/lib/api";
 
 const NAV: [string, string, any][] = [["/overview", "Home", Home], ["/review", "Check an ad", FilePen], ["/queue", "Waiting for you", Inbox], ["/rulebook", "Rules", BookOpen]];
@@ -22,7 +22,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [role, setRole] = useState("creative_lead");
   const [waiting, setWaiting] = useState<number | null>(null);
-  useEffect(() => setRole(localStorage.getItem("role") || "creative_lead"), []);
+  const [theme, setTheme] = useState("dark");
+  useEffect(() => { setRole(localStorage.getItem("role") || "creative_lead"); setTheme(document.documentElement.dataset.theme || "dark"); }, []);
+  const flip = () => { const t = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); setTheme(t); };
+  const themeBtn = (
+    <button onClick={flip} aria-label="Switch colour theme" className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13.5px] text-white/70 border border-white/15 hover:text-white hover:border-white/35 transition">
+      {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}{theme === "dark" ? "Light" : "Dark"}
+    </button>);
   useEffect(() => { api("/queue").then((q: any[]) => setWaiting(q.length)).catch(() => setWaiting(null)); }, [path]);
   const isOn = (h: string) => (h === "/overview" ? path === "/" || path.startsWith(h) : path.startsWith(h));
   const href = (h: string) => (h === "/overview" ? "/" : h);
@@ -32,7 +38,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {isOn(h) && <i className="absolute -left-4 top-2 bottom-2 w-[3px] rounded-r bg-gold-light" />}
       <I size={small ? 17 : 19} strokeWidth={1.7} className={isOn(h) ? "text-gold-light" : "text-white/55 group-hover:text-white/80"} />
       <span className="flex-1">{l}</span>
-      {h === "/queue" && !!waiting && <span className="rounded-full bg-gold-light text-navy-900 text-[12px] font-bold min-w-[22px] text-center px-1.5 leading-[20px]">{waiting}</span>}
+      {h === "/queue" && !!waiting && <span className="rounded-full bg-gold-light text-[#171A2B] text-[12px] font-bold min-w-[22px] text-center px-1.5 leading-[20px]">{waiting}</span>}
     </Link>);
   const roleSelect = (cls = "") => (
     <select aria-label="Your role" className={`bg-transparent text-white text-[14px] rounded-lg px-2.5 py-2 border border-white/20 focus:outline-none hover:border-white/40 [color-scheme:dark] ${cls}`} value={role}
@@ -41,7 +47,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     </select>);
   return (
     <div className="min-h-screen">
-      <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 w-[252px] bg-ink-nav text-white px-4 py-6 overflow-y-auto">
+      <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 w-[252px] bg-ink-nav text-white px-4 py-6 overflow-y-auto border-r border-white/[.06]">
         <Link href="/" className="px-2" aria-label="Driftwell home"><Wordmark /><div className="text-[12px] text-white/45 mt-1.5 tracking-[.08em] uppercase">Ad Quality Guard</div></Link>
         <Link href="/review" className="btn-gold mt-7 w-full">New check <ArrowRight size={16} /></Link>
         <nav className="mt-7 space-y-1">{NAV.map((n) => item(n))}</nav>
@@ -50,12 +56,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <nav className="space-y-0.5">{ADMIN.map((n) => item(n, true))}</nav></>}
         <div className="mt-auto pt-6 border-t border-white/10">
           <label className="block px-1 text-[12px] text-white/45 mb-1.5">Signed in as</label>
-          {roleSelect("w-full")}
+          <div className="flex gap-2">{roleSelect("flex-1 min-w-0")}{themeBtn}</div>
           <p className="px-1 mt-4 text-[11.5px] leading-snug text-white/35">Driftwell Sleep is a fictional brand used for this demo.</p>
         </div>
       </aside>
       <header className="lg:hidden bg-ink-nav text-white sticky top-0 z-30">
-        <div className="px-4 h-14 flex items-center justify-between"><Link href="/"><Wordmark /></Link>{roleSelect()}</div>
+        <div className="px-4 h-14 flex items-center justify-between"><Link href="/"><Wordmark /></Link><div className="flex gap-2">{themeBtn}{roleSelect()}</div></div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2">{[...NAV, ...(role === "creative_lead" ? ADMIN : [])].map(([h, l]) => (
           <Link key={h} href={href(h)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] ${isOn(h) ? "bg-white/15 text-white" : "text-white/70"}`}>{l}{h === "/queue" && waiting ? ` (${waiting})` : ""}</Link>))}</nav>
       </header>
@@ -74,7 +80,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 export function PageHeader({ eyebrow, title, sub, action, children }: { eyebrow: string; title: string; sub?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   const clean = title.replace(/[*_]/g, "");
   return (
-    <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 mb-8 py-10" style={{ background: "#E4D7C1" }}>
+    <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 mb-8 py-10 bg-hero border-b border-sand-200">
       <div className="flex items-end justify-between gap-6 flex-wrap">
         <div>
           <div className="eyebrow mb-2.5">{eyebrow}</div>
@@ -83,7 +89,7 @@ export function PageHeader({ eyebrow, title, sub, action, children }: { eyebrow:
         </div>
         {action}
       </div>
-      {children && <div className="mt-8 bg-white rounded-2xl shadow-soft overflow-hidden">{children}</div>}
+      {children && <div className="mt-8 bg-sand-50 rounded-2xl shadow-soft overflow-hidden">{children}</div>}
     </section>
   );
 }
@@ -111,14 +117,14 @@ export function Err({ e }: { e: string }) {
 }
 
 export function Empty({ title, sub }: { title: string; sub?: string }) {
-  return <div className="rounded-2xl border border-dashed border-sand-300 bg-white/70 text-center py-14"><div className="font-serif font-bold text-[22px]">{title}</div>{sub && <p className="text-ink-mute mt-1 max-w-sm mx-auto">{sub}</p>}</div>;
+  return <div className="rounded-2xl border border-dashed border-sand-300 bg-sand-50/70 text-center py-14"><div className="font-serif font-bold text-[22px]">{title}</div>{sub && <p className="text-ink-mute mt-1 max-w-sm mx-auto">{sub}</p>}</div>;
 }
 
 export function Highlight({ text, evidence }: { text: string; evidence: (string | null)[] }) {
   const ev = evidence.filter((e): e is string => !!e && text.includes(e));
   if (!ev.length) return <>{text}</>;
   const re = new RegExp("(" + ev.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "g");
-  return <>{text.split(re).map((p, i) => ev.includes(p) ? <mark key={i} className="bg-[#F6DFA4] text-ink rounded px-0.5 [box-decoration-break:clone]">{p}</mark> : <span key={i}>{p}</span>)}</>;
+  return <>{text.split(re).map((p, i) => ev.includes(p) ? <mark key={i} className="mark-hl rounded px-0.5 [box-decoration-break:clone]">{p}</mark> : <span key={i}>{p}</span>)}</>;
 }
 
 /** Light KPI card for body content. */

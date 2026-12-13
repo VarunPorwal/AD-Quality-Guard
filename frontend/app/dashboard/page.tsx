@@ -19,7 +19,7 @@ function Compare({ title, sub, before, now, fmt, better }: { title: string; sub:
     <div className="card">
       <div className="flex items-start justify-between gap-3"><div><h3 className="text-[22px]">{title}</h3><p className="text-ink-soft text-[14.5px] mt-0.5">{sub}</p></div>
         {now != null && before != null && <span className={`pill ${good ? "bg-ok-bg text-ok" : "bg-warn-bg text-warn"}`}>{good ? "Better" : "Not better yet"}</span>}</div>
-      <div className="space-y-3 mt-5">{row("Before", before, "#B8CBD8")}{row("With checker", now, "#2B2F44")}</div>
+      <div className="space-y-3 mt-5">{row("Before", before, "#B8CBD8")}{row("With checker", now, "rgb(var(--chart-now))")}</div>
       {now == null && <p className="text-[13.5px] text-ink-mute mt-3">Shows once ads have been approved.</p>}
     </div>);
 }

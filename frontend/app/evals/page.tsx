@@ -38,7 +38,7 @@ export default function Evals() {
           <div className="card"><h3 className="text-[18px] mb-3">Where it disagreed <span className="text-ink-mute font-sans text-[14px]">({m.disagreements.length})</span></h3>
             {m.disagreements.length === 0 ? <p className="text-ink-mute">None. The checker matched your team on every ad.</p> : m.disagreements.map((d: any, i: number) => (
               <div key={i} className="border-t border-sand-200 py-2.5 text-[13px]"><span className="font-semibold text-[14px] mr-1">{name(d.rule_id)}</span><span className="text-ink-mute">· your team said</span> <Chip v={d.expected} /> <span className="text-ink-mute">checker said</span> <Chip v={d.predicted} />
-                <div className="text-ink-mute mt-1">{d.reason} {d.evidence && <mark className="bg-[#FFE9A8] rounded px-1">{d.evidence}</mark>}</div></div>))}</div>
+                <div className="text-ink-mute mt-1">{d.reason} {d.evidence && <mark className="mark-hl rounded px-1">{d.evidence}</mark>}</div></div>))}</div>
           <div className="card"><div className="flex items-center justify-between mb-4"><h3 className="text-[18px]">Past tests</h3><a href="/activity" className="link text-[14px]">Full activity log</a></div>
             <div className="flex items-end gap-1.5 h-28">{[...runs].reverse().map((r) => <div key={r.id} title={`${pct(r.metrics.verdict_agreement)} · rulebook v${r.rulebook_version}`} className="flex-1 max-w-6 bg-mist-300 hover:bg-[#2B2F44] rounded-t-md" style={{ height: `${Math.max(4, r.metrics.verdict_agreement * 100)}%` }} />)}</div>
             <p className="text-[13px] text-ink-mute mt-2">Share of ads matched in each test, oldest to newest.</p></div>

@@ -13,7 +13,7 @@ function LastChecked({ r }: { r: any }) {
   if (!r) return null;
   const ad = r.detail?.final_ad ?? r.ad ?? { headline: r.headline, primary_text: "", cta: "" };
   return (
-    <div className="w-[440px] max-w-full bg-white rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden">
+    <div className="w-[440px] max-w-full bg-sand-50 rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden">
       <div className="band-label">Last ad checked</div>
       <div className="p-6">
         <div className="font-serif font-bold text-[22px] leading-snug">{ad.headline}</div>
@@ -52,7 +52,7 @@ export default function Home() {
 
   return (
     <>
-      <section className="-mx-5 lg:-mx-10 px-5 lg:px-10" style={{ background: "#E4D7C1" }}>
+      <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 bg-hero border-b border-sand-200">
         <div className="py-14 grid xl:grid-cols-[1.15fr_1fr] gap-10 items-center">
           <div>
             <h1 className="text-[46px] leading-[1.08]">Every ad, checked before it goes live.</h1>
@@ -60,7 +60,7 @@ export default function Home() {
             {agree != null && <p className="mt-4 text-[16px] text-ink-soft">In testing, it agreed with our reviewers on <b className="text-ink">{Math.round(agree * 100)}%</b> of ads.</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/review" className="btn !px-7 !py-3.5 !text-[16.5px]">Check an ad <ArrowRight size={18} /></Link>
-              {q.length > 0 && <Link href="/queue" className="btn-ghost !px-7 !py-3.5 !text-[16.5px] !bg-white/70">Review {q.length} waiting</Link>}
+              {q.length > 0 && <Link href="/queue" className="btn-ghost !px-7 !py-3.5 !text-[16.5px] !bg-sand-50/70">Review {q.length} waiting</Link>}
             </div>
           </div>
           <div className="hidden xl:flex justify-end"><LastChecked r={last} /></div>
@@ -80,7 +80,7 @@ export default function Home() {
         <p className="text-center text-[17px] mt-2 text-ink-soft">New here? <Link href="/workflow" className="link">See how a check works</Link> <ArrowRight size={16} className="inline -mt-0.5" /></p>
         <div className="grid md:grid-cols-3 gap-5 mt-8">
           {tasks.map((t) => (
-            <Link key={t.title} href={t.href} className="group bg-white rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden flex flex-col hover:border-navy/40 transition">
+            <Link key={t.title} href={t.href} className="group bg-sand-50 rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden flex flex-col hover:border-navy/40 transition">
               <div className={`band-label ${t.primary ? "!bg-navy !text-white !border-navy" : ""}`}>{t.band}</div>
               <div className="p-6 flex-1 flex flex-col">
                 <h3 className="text-[24px]">{t.title}</h3>

@@ -4,24 +4,56 @@
 @import "@fontsource/mukta/500.css";
 @import "@fontsource/mukta/600.css";
 @import "@fontsource/mukta/700.css";
+@import "@fontsource-variable/inter";
 @import "@xyflow/react/dist/style.css";
 @tailwind base; @tailwind components; @tailwind utilities;
+
+:root {
+  --sand-50: 255 255 255; --sand-100: 241 238 234; --sand-200: 229 227 223; --sand-300: 213 210 204;
+  --beige-100: 246 239 227; --beige-200: 234 220 196; --beige-400: 188 165 132;
+  --ink: 51 51 51; --ink-soft: 74 79 92; --ink-mute: 89 108 127; --ink-nav: 13 13 13;
+  --navy: 43 47 68; --navy-700: 34 37 58; --navy-900: 23 26 43;
+  --cloud-50: 238 242 246; --cloud-100: 220 229 236; --cloud-300: 184 203 216; --cloud-500: 89 108 127; --cloud-600: 60 70 96; --cloud-700: 43 47 68; --mist-700: 62 90 112;
+  --gold: 143 108 26; --gold-light: 224 190 112; --gold-bg: 251 243 225;
+  --ok: 46 125 79; --ok-bg: 227 241 231; --bad: 176 58 46; --bad-bg: 248 229 226; --warn-bg: 251 240 214;
+  --link: 43 47 68; --hero: 228 215 193; --on-accent: 255 255 255; --chart-now: 43 47 68;
+  --mark: #F6DFA4; --mark-ink: #333333;
+  --font-head: "PT Serif", Georgia, Cambria, serif;
+  --shadow-soft: 0 1px 2px rgba(43,47,68,.06), 0 4px 14px -6px rgba(43,47,68,.10);
+  --shadow-pop: 0 18px 40px -18px rgba(43,47,68,.35);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --sand-50: 22 25 34; --sand-100: 14 16 22; --sand-200: 38 42 54; --sand-300: 54 59 74;
+  --beige-100: 28 32 43; --beige-200: 42 47 61; --beige-400: 138 122 94;
+  --ink: 232 234 240; --ink-soft: 182 187 200; --ink-mute: 136 143 160; --ink-nav: 11 13 18;
+  --navy: 37 42 64; --navy-700: 31 35 54; --navy-900: 50 56 84;
+  --cloud-50: 28 32 44; --cloud-100: 36 41 56; --cloud-300: 120 136 156; --cloud-500: 136 143 160; --cloud-600: 160 170 190; --cloud-700: 200 205 220; --mist-700: 150 180 200;
+  --gold: 224 190 112; --gold-light: 224 190 112; --gold-bg: 42 36 22;
+  --ok: 86 199 142; --ok-bg: 17 40 29; --bad: 242 125 112; --bad-bg: 48 23 21; --warn-bg: 42 36 22;
+  --link: 224 190 112; --hero: 18 21 29; --on-accent: 23 26 43; --chart-now: 224 190 112;
+  --mark: rgba(224,190,112,.26); --mark-ink: inherit;
+  --font-head: "Inter Variable", "Inter", system-ui, sans-serif;
+  --shadow-soft: 0 0 0 1px rgba(255,255,255,.02); --shadow-pop: 0 20px 40px -20px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
 
 @layer base {
   html { @apply bg-sand-100; }
   body { @apply bg-sand-100 text-ink font-sans antialiased text-[15px] leading-[1.55]; }
   h1, h2, h3 { @apply font-serif font-bold text-ink tracking-[-0.01em]; }
-  ::selection { background: #EADCC4; }
+  ::selection { background: rgb(var(--gold-light) / .35); }
+  [data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3 { font-weight: 650; letter-spacing: -0.02em; }
 }
 
 @layer components {
-  .card { @apply bg-white rounded-2xl p-6 shadow-soft border border-sand-200/80; }
+  .card { @apply bg-sand-50 rounded-2xl p-6 shadow-soft border border-sand-200/80; }
   .card-flat { @apply bg-sand-100 border border-sand-200 rounded-xl p-4; }
   .btn { @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-[15px] font-semibold bg-navy text-white transition hover:bg-navy-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed; }
   .btn-accent { @apply btn; }
-  .btn-gold { @apply btn bg-gold-light text-navy-900 hover:bg-[#EACB86]; }
-  .btn-ghost { @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-[15px] font-semibold bg-white text-navy border border-sand-300 transition hover:border-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light disabled:opacity-40 disabled:cursor-not-allowed; }
-  .input { @apply w-full bg-white border border-sand-300 rounded-lg px-3.5 py-2.5 text-[15px] placeholder:text-ink-mute/60 transition focus:outline-none focus:border-navy focus:ring-2 focus:ring-gold-light/50; }
+  .btn-gold { @apply btn bg-gold-light text-[#171A2B] hover:bg-[#EACB86]; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-[15px] font-semibold bg-sand-50 text-link border border-sand-300 transition hover:border-ink-mute focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light disabled:opacity-40 disabled:cursor-not-allowed; }
+  .input { @apply w-full bg-sand-50 text-ink border border-sand-300 rounded-lg px-3.5 py-2.5 text-[15px] placeholder:text-ink-mute/60 transition focus:outline-none focus:border-ink-mute focus:ring-2 focus:ring-gold-light/50; }
   .label { @apply block text-[13.5px] font-semibold text-ink mb-1.5; }
   .eyebrow { @apply text-[13px] font-semibold uppercase tracking-[.12em] text-gold; }
   .pill { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold; }
@@ -29,7 +61,10 @@
   .th { @apply text-left text-[13px] font-semibold text-ink-mute py-2.5; }
   .skeleton { @apply animate-pulse bg-sand-200 rounded-xl; }
   .band-label { @apply bg-beige-100 text-ink text-[13.5px] font-medium text-center py-1.5 border-b border-beige-200; }
-  .link { @apply font-semibold text-navy underline underline-offset-4 decoration-navy/30 hover:decoration-navy; }
+  .link { @apply font-semibold text-link underline underline-offset-4 decoration-link/30 hover:decoration-link; }
+  .mark-hl { background: var(--mark); color: var(--mark-ink); }
+  [data-theme="dark"] .btn:not(.btn-ghost) { @apply bg-gold-light text-[#171A2B] hover:bg-[#EACB86]; }
+  [data-theme="dark"] .card { @apply border-sand-200; }
   .react-flow__attribution { display: none; }
 }
 

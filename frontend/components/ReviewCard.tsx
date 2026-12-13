@@ -32,12 +32,12 @@ export default function ReviewCard({ r, children }: { r: any; children?: React.R
         <div className="p-6 md:border-r border-sand-200 bg-sand-50">
           <div className="flex items-center justify-between mb-1.5"><div className="label !mb-0">{hasRewrite ? (showOrig ? "Your original" : "Ad with suggested fix") : "Your ad"}</div>
             {hasRewrite && <button onClick={() => setShowOrig(!showOrig)} className="text-[12px] font-semibold text-cloud-700 underline underline-offset-2">{showOrig ? "Show final" : "Show original"}</button>}</div>
-          <div className="bg-white rounded-2xl border border-sand-200 shadow-soft overflow-hidden">
+          <div className="bg-sand-50 rounded-2xl border border-sand-200 shadow-soft overflow-hidden">
             {r.has_image && <img src={`${api}/reviews/${r.id}/image`} alt="Ad creative" className="w-full border-b border-sand-200" />}
             <div className="p-4 space-y-1.5">
               <div className="font-extrabold text-[18px] leading-snug"><Highlight text={ad.headline} evidence={ev} /></div>
               <p className="text-ink-soft"><Highlight text={ad.primary_text} evidence={ev} /></p>
-              <div className="pt-2"><span className="inline-block rounded-full bg-ink text-white text-[12px] px-3 py-1"><Highlight text={ad.cta} evidence={ev} /></span></div>
+              <div className="pt-2"><span className="inline-block rounded-full bg-ink text-sand-50 text-[12px] px-3 py-1"><Highlight text={ad.cta} evidence={ev} /></span></div>
             </div>
           </div>
         </div>
@@ -46,7 +46,7 @@ export default function ReviewCard({ r, children }: { r: any; children?: React.R
           <ul className="space-y-3 mb-5">{failed.map((x: any, i: number) => (
             <li key={i} className="rounded-xl border border-bad/20 bg-bad-bg/50 p-3.5">
               <div className="flex items-center gap-2 flex-wrap"><span className="font-semibold text-[15.5px]">{name(x.rule_key)}</span><Chip v={x.verdict}>{x.verdict === "unsure" ? "Not sure" : "Breaks the rule"}</Chip></div>
-              <p className="text-[14.5px] mt-1.5 text-ink-soft">{x.evidence && (x.rule_key.startsWith("V") ? <span className="italic mr-1">{x.evidence}.</span> : <mark className="bg-[#F6DFA4] rounded px-1 mr-1">{x.evidence}</mark>)}{x.reason}</p>
+              <p className="text-[14.5px] mt-1.5 text-ink-soft">{x.evidence && (x.rule_key.startsWith("V") ? <span className="italic mr-1">{x.evidence}.</span> : <mark className="mark-hl rounded px-1 mr-1">{x.evidence}</mark>)}{x.reason}</p>
             </li>))}</ul></>}
           {last.length - failed.length > 0 && <button onClick={() => setShowPassed(!showPassed)} className="w-full flex items-center justify-between rounded-xl bg-ok-bg/60 border border-ok/15 px-4 py-3 text-left">
             <span className="font-semibold text-ok text-[15px]">✓ {last.length - failed.length} rules passed</span><span className="text-[13.5px] text-ok/80">{showPassed ? "Hide" : "Show"}</span></button>}

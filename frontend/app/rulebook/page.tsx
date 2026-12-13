@@ -26,14 +26,14 @@ export default function Rulebook() {
   return (
     <>
       <PageHeader eyebrow="Our rules" title="What every ad must follow" sub="Plain words, with an example of what works and what doesn't. Check these before you write and your ads will pass first time."
-        action={lead ? <button className={editing ? "btn" : "btn-ghost !bg-white/70"} onClick={() => setEditing(!editing)}>{editing ? "Done editing" : "Edit rules"}</button> : undefined} />
+        action={lead ? <button className={editing ? "btn" : "btn-ghost !bg-sand-50/70"} onClick={() => setEditing(!editing)}>{editing ? "Done editing" : "Edit rules"}</button> : undefined} />
       {!editing ? <PlainRules cur={cur} /> :
       <div className="grid lg:grid-cols-[240px_1fr] gap-8 items-start">
         <aside className="space-y-2 lg:sticky lg:top-8">
           <div className="label">Versions</div>
           {versions.map((v) => (
             <button key={v.version} onClick={() => { setDiff(null); refresh(v.version); }}
-              className={`w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${cur?.version === v.version ? "bg-white border-cloud-500 shadow-soft" : "bg-sand-50 border-sand-200 hover:bg-white"}`}>
+              className={`w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${cur?.version === v.version ? "bg-sand-50 border-cloud-500 shadow-soft" : "bg-sand-50 border-sand-200 hover:bg-sand-50"}`}>
               <span className="font-extrabold text-[16px]">v{v.version}</span><Chip v={v.status}>{v.status.toLowerCase()}</Chip>
             </button>))}
           <details className="card-flat mt-4"><summary className="cursor-pointer text-[13px] font-medium">Compile from rules text</summary>
@@ -106,7 +106,7 @@ function PlainRules({ cur }: { cur: any }) {
                 const good = r.examples.find((e: any) => e.label === "pass"); const bad = r.examples.find((e: any) => e.label !== "pass");
                 const words: string[] = (r.params?.terms ?? r.params?.names ?? []).slice(0, 8);
                 return (
-                  <article key={r.id} className="bg-white rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden flex flex-col">
+                  <article key={r.id} className="bg-sand-50 rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden flex flex-col">
                     <div className="band-label">{kind === "hard" ? "Always enforced" : kind === "soft" ? "Judgement call" : "Image check"}</div>
                     <div className="p-6 flex-1 flex flex-col gap-4">
                       <h3 className="text-[21px] leading-snug">{r.title}</h3>

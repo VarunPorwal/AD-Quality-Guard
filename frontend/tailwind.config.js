@@ -1,29 +1,35 @@
-/** Driftwell design tokens. Warm cream page, navy bands, gold highlights, PT Serif headings + Mukta body. */
+/** Driftwell design tokens. Every colour is a CSS variable (see globals.css) so the
+ *  light theme (cream, navy, gold) and the dark theme share one set of class names. */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 module.exports = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        sand: { 50: "#FFFFFF", 100: "#F1EEEA", 200: "#E5E3DF", 300: "#D5D2CC" },
-        beige: { 100: "#F6EFE3", 200: "#EADCC4", 400: "#BCA584" },
-        ink: { DEFAULT: "#333333", soft: "#4A4F5C", mute: "#596C7F", nav: "#0D0D0D" },
-        navy: { DEFAULT: "#2B2F44", 700: "#22253A", 900: "#171A2B" },
-        cloud: { 50: "#EEF2F6", 100: "#DCE5EC", 300: "#B8CBD8", 500: "#596C7F", 600: "#3C4660", 700: "#2B2F44" },
-        mist: { 100: "#EEF2F6", 300: "#B8CBD8", 700: "#3E5A70" },
-        gold: { DEFAULT: "#8F6C1A", light: "#E0BE70", bg: "#FBF3E1" },
-        ok: { DEFAULT: "#2E7D4F", bg: "#E3F1E7" },
-        bad: { DEFAULT: "#B03A2E", bg: "#F8E5E2" },
-        warn: { DEFAULT: "#8F6C1A", bg: "#FBF0D6" },
+        sand: { 50: v("sand-50"), 100: v("sand-100"), 200: v("sand-200"), 300: v("sand-300") },
+        beige: { 100: v("beige-100"), 200: v("beige-200"), 400: v("beige-400") },
+        ink: { DEFAULT: v("ink"), soft: v("ink-soft"), mute: v("ink-mute"), nav: v("ink-nav") },
+        navy: { DEFAULT: v("navy"), 700: v("navy-700"), 900: v("navy-900") },
+        cloud: { 50: v("cloud-50"), 100: v("cloud-100"), 300: v("cloud-300"), 500: v("cloud-500"), 600: v("cloud-600"), 700: v("cloud-700") },
+        mist: { 100: v("cloud-50"), 300: v("cloud-300"), 700: v("mist-700") },
+        gold: { DEFAULT: v("gold"), light: v("gold-light"), bg: v("gold-bg") },
+        ok: { DEFAULT: v("ok"), bg: v("ok-bg") },
+        bad: { DEFAULT: v("bad"), bg: v("bad-bg") },
+        warn: { DEFAULT: v("gold"), bg: v("warn-bg") },
+        link: v("link"),
+        hero: v("hero"),
+        onaccent: v("on-accent"),
       },
       fontFamily: {
-        serif: ['"PT Serif"', "Georgia", "Cambria", "serif"],
-        display: ['"PT Serif"', "Georgia", "serif"],
+        serif: ["var(--font-head)"],
+        display: ["var(--font-head)"],
         sans: ["Mukta", "system-ui", "-apple-system", '"Segoe UI"', "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(43,47,68,.06), 0 4px 14px -6px rgba(43,47,68,.10)",
-        pop: "0 18px 40px -18px rgba(43,47,68,.35)",
+        soft: "var(--shadow-soft)",
+        pop: "var(--shadow-pop)",
       },
     },
   },

@@ -61,12 +61,12 @@ export default function Queue() {
       {items === null ? <div className="skeleton h-96" /> : items.length === 0 ? <Empty title="You're all caught up" sub="Checked ads that need your approval will appear here." /> : (
         <div className="grid lg:grid-cols-[360px_1fr] gap-6 items-start">
           {/* Inbox */}
-          <aside className="bg-white rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden lg:sticky lg:top-6">
+          <aside className="bg-sand-50 rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden lg:sticky lg:top-6">
             <div className="p-3 border-b border-sand-200 space-y-2.5">
               <label className="flex items-center gap-2 rounded-lg bg-sand-100 px-3 py-2"><Search size={16} className="text-ink-mute" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search headlines" className="bg-transparent outline-none text-[14.5px] w-full" /></label>
               <div className="flex flex-wrap gap-1.5">{FILTERS.map(([k, l]) => (
-                <button key={k} onClick={() => setF(k)} className={`rounded-full px-3 py-1 text-[13px] font-medium border transition ${f === k ? "bg-navy text-white border-navy" : "bg-white border-sand-300 text-ink-soft hover:border-navy/40"}`}>
+                <button key={k} onClick={() => setF(k)} className={`rounded-full px-3 py-1 text-[13px] font-medium border transition ${f === k ? "bg-navy text-white border-navy" : "bg-sand-50 border-sand-300 text-ink-soft hover:border-navy/40"}`}>
                   {l} <span className={f === k ? "text-white/70" : "text-ink-mute"}>{count(k)}</span></button>))}</div>
             </div>
             <ul className="max-h-[calc(100vh-260px)] overflow-y-auto">
@@ -77,7 +77,7 @@ export default function Queue() {
                 return (
                   <li key={r.id}>
                     <button onClick={() => setSel(r.id)} className={`w-full text-left flex items-start gap-3 px-4 py-3.5 border-b border-sand-200 transition relative ${on ? "bg-beige-100" : "hover:bg-sand-100/70"}`}>
-                      {on && <i className="absolute left-0 top-0 bottom-0 w-[3px] bg-navy" />}
+                      {on && <i className="absolute left-0 top-0 bottom-0 w-[3px] bg-gold-light" />}
                       <span className={`w-8 h-8 shrink-0 rounded-full grid place-items-center text-white text-[14px] font-bold ${k.dot}`}>{k.icon}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-[15px] truncate">{h}</span>
