@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api } from "@/lib/api";
-import { Err } from "@/components/Shell";
+import { Empty, Err, PageHeader } from "@/components/Shell";
 import ReviewCard from "@/components/ReviewCard";
 
 export default function Review() {
@@ -17,19 +17,27 @@ export default function Review() {
     setBusy(false);
   };
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
+  const n = (s: string, max: number) => <span className={s.length > max ? "text-bad" : "text-ink-mute"}>{s.length}/{max}</span>;
   return (
-    <div className="grid md:grid-cols-[360px_1fr] gap-6">
-      <div className="card space-y-3 h-fit">
-        <h2 className="font-semibold">Submit an ad</h2>
-        <label className="text-xs">Headline<input className="input" value={f.headline} onChange={set("headline")} /></label>
-        <label className="text-xs">Primary text<textarea className="input" rows={4} value={f.primary_text} onChange={set("primary_text")} /></label>
-        <label className="text-xs">CTA<input className="input" value={f.cta} onChange={set("cta")} /></label>
-        <label className="text-xs flex gap-2 items-center"><input type="checkbox" checked={f.has_promo} onChange={(e) => setF({ ...f, has_promo: e.target.checked })} /> Active promotion (allows urgency wording)</label>
-        <label className="text-xs">Image (PNG/JPG, ≤5 MB)<input type="file" accept="image/png,image/jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
-        <button className="btn w-full" disabled={busy || !f.headline || !f.primary_text} onClick={submit}>{busy ? "Reviewing… (checks → judge → vision → fix loop)" : "Review ad"}</button>
-        <Err e={err} />
+    <>
+      <PageHeader eyebrow="Review" title="Check an ad before it ships" sub="Hard rules are enforced in code. A model judges tone and visuals. A person always approves." />
+      <div className="grid xl:grid-cols-[380px_1fr] gap-6 items-start">
+        <div className="card space-y-4 xl:sticky xl:top-8">
+          <div><div className="flex justify-between"><label className="label">Headline</label>{n(f.headline, 40)}</div><input className="input" value={f.headline} onChange={set("headline")} placeholder="Sleep cooler, wake brighter" /></div>
+          <div><div className="flex justify-between"><label className="label">Primary text</label>{n(f.primary_text, 125)}</div><textarea className="input" rows={4} value={f.primary_text} onChange={set("primary_text")} placeholder="Breathable foams that keep you comfortable all night." /></div>
+          <div><div className="flex justify-between"><label className="label">Call to action</label>{n(f.cta, 20)}</div><input className="input" value={f.cta} onChange={set("cta")} /></div>
+          <label className="flex items-start gap-2.5 text-[13px] text-ink-soft cursor-pointer"><input type="checkbox" className="mt-1 accent-[#3A5FD0]" checked={f.has_promo} onChange={(e) => setF({ ...f, has_promo: e.target.checked })} />Active promotion (allows urgency wording)</label>
+          <div><label className="label">Image (optional)</label>
+            <input type="file" accept="image/png,image/jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-[13px] text-ink-mute file:mr-3 file:rounded-full file:border-0 file:bg-sand-200 file:px-3.5 file:py-1.5 file:text-[12px] file:font-medium file:text-ink hover:file:bg-sand-300" />
+            <p className="text-[11.5px] text-ink-mute mt-1.5">PNG or JPG, up to 5 MB.</p></div>
+          <button className="btn-accent w-full !py-2.5" disabled={busy || !f.headline || !f.primary_text} onClick={submit}>{busy ? "Reviewing…" : "Review ad"}</button>
+          <Err e={err} />
+        </div>
+        <div>
+          {busy ? <div className="space-y-3"><div className="skeleton h-28" /><div className="skeleton h-64" /></div>
+            : res ? <ReviewCard r={res} /> : <Empty title="Nothing reviewed yet" sub="Results appear here with the exact words that broke each rule highlighted in the copy." />}
+        </div>
       </div>
-      <div>{res ? <ReviewCard r={res} /> : <p className="text-sm text-slate-500">Code checks the hard rules, the model judges tone and visuals, a person approves. Nothing is auto-approved.</p>}</div>
-    </div>
+    </>
   );
 }

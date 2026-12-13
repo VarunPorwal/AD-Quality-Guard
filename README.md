@@ -61,6 +61,13 @@ make install && make images
 make test && make eval          # offline, no keys needed
 make dev                        # API on :8000 (SQLite by default); in another shell: cd frontend && npm run dev
 ```
+### Going live with Gemini
+```bash
+export LLM_PROVIDER=gemini GOOGLE_API_KEY=... MODEL_FAST=gemini-2.5-flash MODEL_STRONG=gemini-2.5-pro
+make eval            # real per-rule accuracy; paste the table into Results above
+```
+Optional: `CASSETTE_MODE=record make eval` once, commit `seed/cassettes.json`, and CI can replay real responses with no key.
+
 Or `docker compose up --build` (Postgres + API + UI). Copy `.env.example` to `.env` for Gemini.
 
 Roles (top-right selector): `creative_lead` (publish/rollback/evals), `reviewer` (approve/reject/override), `viewer`.

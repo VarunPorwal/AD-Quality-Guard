@@ -1,7 +1,21 @@
 @tailwind base; @tailwind components; @tailwind utilities;
-body { @apply bg-slate-50 text-slate-800 antialiased; }
-.card { @apply bg-white border border-slate-200 rounded-lg p-4; }
-.btn { @apply px-3 py-1.5 rounded-md text-sm font-medium bg-slate-900 text-white hover:bg-slate-700 disabled:opacity-40; }
-.btn-ghost { @apply px-3 py-1.5 rounded-md text-sm font-medium border border-slate-300 hover:bg-slate-100 disabled:opacity-40; }
-.input { @apply border border-slate-300 rounded-md px-2 py-1.5 text-sm w-full bg-white; }
-.chip { @apply inline-block text-xs rounded px-1.5 py-0.5 border; }
+@layer base {
+  html { @apply bg-sand-100; }
+  body { @apply bg-sand-100 text-ink font-sans antialiased text-[14px] leading-relaxed; font-feature-settings: "tnum", "cv11"; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  ::selection { background: #E0EAFF; }
+}
+@layer components {
+  .card { @apply bg-white border border-sand-200 rounded-2xl p-5 shadow-soft; }
+  .card-flat { @apply bg-sand-50 border border-sand-200 rounded-xl p-4; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium bg-ink text-white transition hover:bg-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-cloud-500 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-accent { @apply btn bg-cloud-600 hover:bg-cloud-700; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium bg-white text-ink border border-sand-300 transition hover:bg-sand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-cloud-500 disabled:opacity-40 disabled:cursor-not-allowed; }
+  .input { @apply w-full bg-white border border-sand-300 rounded-xl px-3 py-2 text-[14px] placeholder:text-ink-mute/70 transition focus:outline-none focus:border-cloud-500 focus:ring-4 focus:ring-cloud-100; }
+  .label { @apply block text-[11px] font-semibold uppercase tracking-[.08em] text-ink-mute mb-1.5; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[.14em] text-cloud-600; }
+  .pill { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium; }
+  .tag { @apply inline-block rounded-md bg-sand-100 text-ink-soft px-1.5 py-0.5 text-[11px] font-medium border border-sand-200; }
+  .th { @apply text-left text-[11px] font-semibold uppercase tracking-[.08em] text-ink-mute py-2; }
+  .skeleton { @apply animate-pulse bg-sand-200 rounded-lg; }
+}

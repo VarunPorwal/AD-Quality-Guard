@@ -1,40 +1,70 @@
 "use client";
 import { Chip, Highlight } from "./Shell";
 
-const STEPS = ["load_context", "deterministic_checks", "text_judge_fast", "text_judge_strong", "vision_judge", "aggregate", "rewrite"];
+const STEPS: [string, string][] = [["deterministic_checks", "Code checks"], ["text_judge_fast", "Tone judge"], ["vision_judge", "Vision"], ["aggregate", "Verdict"], ["rewrite", "Rewrite"]];
+const SRC: Record<string, string> = { code: "Code", fast: "Fast model", strong: "Strong model" };
 
 export default function ReviewCard({ r }: { r: any }) {
   const last = r.results.filter((x: any) => x.attempt === r.attempts);
   const ad = r.detail?.final_ad ?? r.ad;
+  const trace: string[] = r.detail?.trace ?? [];
+  const ev = last.map((x: any) => x.evidence);
+  const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  const failed = last.filter((x: any) => x.verdict !== "pass");
   return (
-    <div className="card space-y-4">
-      <div className="flex items-center gap-2 flex-wrap">
-        <Chip v={r.verdict}>{r.verdict ?? "no verdict"}</Chip><Chip v={r.status === "NEEDS_HUMAN" ? "unsure" : r.status}>{r.status}</Chip>
-        <span className="text-xs text-slate-500">rulebook v{r.rulebook_version} · prompts {r.prompt_version} · ${r.cost_usd.toFixed(4)} · {r.latency_ms} ms · trace {r.trace_id}</span>
+    <div className="card !p-0 overflow-hidden">
+      <div className="px-6 pt-6 pb-5 border-b border-sand-200">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Chip v={r.verdict}>{r.verdict ?? "No verdict"}</Chip><Chip v={r.status}>{r.status.replace("_", " ").toLowerCase()}</Chip>
+          {r.attempts > 0 && <Chip tone="info">{r.attempts} rewrite{r.attempts > 1 ? "s" : ""}</Chip>}
+        </div>
+        <h3 className="text-[22px] mt-3">{failed.length === 0 ? "Passed every rule" : `${failed.length} rule${failed.length > 1 ? "s" : ""} need attention`}</h3>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-ink-mute mt-1">
+          <span>Rulebook v{r.rulebook_version}</span><span>${r.cost_usd.toFixed(4)}</span><span>{r.latency_ms} ms</span><span>Trace {r.trace_id}</span>
+        </div>
+        <ol className="flex flex-wrap gap-1.5 mt-4">
+          {STEPS.map(([k, l]) => { const ran = trace.includes(k); const err = trace.includes(k + ":ERROR");
+            return <li key={k} className={`text-[11.5px] px-2.5 py-1 rounded-full border ${err ? "border-bad/40 text-bad bg-bad-bg" : ran ? "border-cloud-100 bg-cloud-50 text-cloud-700" : "border-sand-200 text-ink-mute/70"}`}>{l}</li>; })}
+          {trace.includes("escalate_to_human") && <li className="text-[11.5px] px-2.5 py-1 rounded-full bg-warn-bg text-warn">Escalated to a person</li>}
+        </ol>
       </div>
-      <div className="flex flex-wrap gap-1 text-xs text-slate-500">
-        {(r.detail?.trace ?? []).map((s: string, i: number) => <span key={i} className={`chip ${s.endsWith("ERROR") ? "border-red-300 text-red-600" : "border-slate-200"}`}>{s}</span>)}
+      {(r.detail?.errors?.length ?? 0) > 0 && <div className="px-6 py-3 bg-bad-bg text-bad text-[13px]">Failed closed, routed to a person: {r.detail.errors.join("; ")}</div>}
+      <div className="grid md:grid-cols-[1fr_1.1fr]">
+        <div className="p-6 md:border-r border-sand-200 bg-sand-50">
+          <div className="label">Ad as reviewed</div>
+          <div className="bg-white rounded-2xl border border-sand-200 shadow-soft overflow-hidden">
+            {r.has_image && <img src={`${api}/reviews/${r.id}/image`} alt="Ad creative" className="w-full border-b border-sand-200" />}
+            <div className="p-4 space-y-1.5">
+              <div className="font-display text-[18px] leading-snug"><Highlight text={ad.headline} evidence={ev} /></div>
+              <p className="text-ink-soft"><Highlight text={ad.primary_text} evidence={ev} /></p>
+              <div className="pt-2"><span className="inline-block rounded-full bg-ink text-white text-[12px] px-3 py-1"><Highlight text={ad.cta} evidence={ev} /></span></div>
+            </div>
+          </div>
+        </div>
+        <div className="p-6">
+          <div className="label">Rule results</div>
+          <ul className="divide-y divide-sand-200">
+            {[...last].sort((a: any, b: any) => (a.verdict === "pass" ? 1 : 0) - (b.verdict === "pass" ? 1 : 0)).map((x: any, i: number) => (
+              <li key={i} className="py-2.5 flex gap-3">
+                <span className="font-mono text-[12px] w-7 pt-0.5 text-ink-mute">{x.rule_key}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap"><Chip v={x.verdict} />
+                    <span className="text-[11.5px] text-ink-mute">{SRC[x.source]}{x.source !== "code" && ` · ${(x.confidence * 100).toFixed(0)}% sure`}</span></div>
+                  {x.verdict !== "pass" && <p className="text-[13px] mt-1 text-ink-soft">{x.evidence && (x.rule_key.startsWith("V") ? <span className="italic mr-1">{x.evidence}.</span> : <mark className="bg-[#FFE9A8] rounded px-1 mr-1">{x.evidence}</mark>)}{x.reason}</p>}
+                </div>
+              </li>))}
+          </ul>
+        </div>
       </div>
-      {(r.detail?.errors?.length ?? 0) > 0 && <p className="text-sm text-red-600">Failed closed: {r.detail.errors.join("; ")}</p>}
-      <div className="text-sm space-y-1 border rounded-md p-3 bg-slate-50">
-        <div className="font-semibold"><Highlight text={ad.headline} evidence={last.map((x: any) => x.evidence)} /></div>
-        <div><Highlight text={ad.primary_text} evidence={last.map((x: any) => x.evidence)} /></div>
-        <div className="text-slate-500"><Highlight text={ad.cta} evidence={last.map((x: any) => x.evidence)} /></div>
-        {r.has_image && <img src={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/reviews/${r.id}/image`} alt="creative" className="w-64 rounded border mt-2" />}
-      </div>
-      <table className="w-full text-sm">
-        <thead><tr className="text-left text-xs text-slate-500"><th>Rule</th><th>Result</th><th>Source</th><th>Evidence / reason</th></tr></thead>
-        <tbody>{last.map((x: any, i: number) => (
-          <tr key={i} className="border-t"><td className="py-1 font-mono">{x.rule_key}</td><td><Chip v={x.verdict} /></td>
-            <td><span className="chip border-slate-200">{x.source}{x.source !== "code" && ` · ${(x.confidence * 100).toFixed(0)}%`}</span></td>
-            <td className="text-slate-600">{x.evidence && <mark className="bg-yellow-100 px-0.5">{x.evidence}</mark>} {x.verdict !== "pass" && x.reason}</td></tr>))}</tbody>
-      </table>
-      {r.rewrites.length > 0 && <div><h4 className="text-sm font-semibold mb-1">Rewrite timeline</h4>
-        {r.rewrites.map((w: any) => (
-          <div key={w.attempt} className="grid md:grid-cols-2 gap-2 text-xs mb-2">
-            <div className="border rounded p-2 bg-red-50"><b>Before</b><br />{w.before.headline}<br />{w.before.primary_text}<br />{w.before.cta}</div>
-            <div className="border rounded p-2 bg-green-50"><b>After (attempt {w.attempt})</b><br />{w.after.headline}<br />{w.after.primary_text}<br />{w.after.cta}<div className="text-slate-500 mt-1">{w.change_note}</div></div>
-          </div>))}</div>}
+      {r.rewrites.length > 0 && (
+        <div className="px-6 pb-6">
+          <div className="label">Rewrite timeline</div>
+          <div className="space-y-3">{r.rewrites.map((w: any) => (
+            <div key={w.attempt} className="grid md:grid-cols-2 gap-3 text-[13px]">
+              <div className="rounded-xl bg-bad-bg/60 border border-bad/10 p-3"><div className="text-[11px] font-semibold uppercase tracking-wider text-bad mb-1">Before</div><b>{w.before.headline}</b><br />{w.before.primary_text}<br /><span className="text-ink-mute">{w.before.cta}</span></div>
+              <div className="rounded-xl bg-ok-bg/70 border border-ok/10 p-3"><div className="text-[11px] font-semibold uppercase tracking-wider text-ok mb-1">After · attempt {w.attempt}</div><b>{w.after.headline}</b><br />{w.after.primary_text}<br /><span className="text-ink-mute">{w.after.cta}</span><div className="text-[12px] text-ink-mute mt-2 italic">{w.change_note}</div></div>
+            </div>))}</div>
+        </div>)}
     </div>
   );
 }
