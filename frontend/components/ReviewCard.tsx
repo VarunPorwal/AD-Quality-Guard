@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
 import { Chip, Highlight } from "./Shell";
+import { useRuleNames } from "@/lib/rules";
 
 const STEPS: [string, string][] = [["deterministic_checks", "Code checks"], ["text_judge_fast", "Tone judge"], ["vision_judge", "Vision"], ["aggregate", "Verdict"], ["rewrite", "Rewrite"]];
 const SRC: Record<string, string> = { code: "Code", fast: "Fast model", strong: "Strong model" };
 
 export default function ReviewCard({ r }: { r: any }) {
   const last = r.results.filter((x: any) => x.attempt === r.attempts);
+  const name = useRuleNames();
   const [showOrig, setShowOrig] = useState(false);
   const hasRewrite = r.rewrites.length > 0;
   const ad = hasRewrite && showOrig ? r.rewrites[0].before : (r.detail?.final_ad ?? r.ad);
@@ -23,7 +25,7 @@ export default function ReviewCard({ r }: { r: any }) {
         </div>
         <h3 className="text-[22px] mt-3">{failed.length === 0 ? "Passed every rule" : `${failed.length} rule${failed.length > 1 ? "s" : ""} need attention`}</h3>
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-ink-mute mt-1">
-          <span>Rulebook v{r.rulebook_version}</span><span>${r.cost_usd.toFixed(4)}</span><span>{r.latency_ms} ms</span><span>Trace {r.trace_id}</span>
+          <span>Checked in {(r.latency_ms / 1000).toFixed(1)}s</span>
         </div>
         <ol className="flex flex-wrap gap-1.5 mt-4">
           {STEPS.map(([k, l]) => { const ran = trace.includes(k); const err = trace.includes(k + ":ERROR");
@@ -50,9 +52,8 @@ export default function ReviewCard({ r }: { r: any }) {
           <ul className="divide-y divide-sand-200">
             {[...last].sort((a: any, b: any) => (a.verdict === "pass" ? 1 : 0) - (b.verdict === "pass" ? 1 : 0)).map((x: any, i: number) => (
               <li key={i} className="py-2.5 flex gap-3">
-                <span className="font-mono text-[12px] w-7 pt-0.5 text-ink-mute">{x.rule_key}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap"><Chip v={x.verdict} />
+                  <div className="flex items-center gap-2 flex-wrap"><span className="font-semibold text-[14px]">{name(x.rule_key)}</span><Chip v={x.verdict} />
                     <span className="text-[11.5px] text-ink-mute">{SRC[x.source]}{x.source !== "code" && ` · ${(x.confidence * 100).toFixed(0)}% sure`}</span></div>
                   {x.verdict !== "pass" && <p className="text-[13px] mt-1 text-ink-soft">{x.evidence && (x.rule_key.startsWith("V") ? <span className="italic mr-1">{x.evidence}.</span> : <mark className="bg-[#FFE9A8] rounded px-1 mr-1">{x.evidence}</mark>)}{x.reason}</p>}
                 </div>

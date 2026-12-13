@@ -61,7 +61,7 @@ export default function Rulebook() {
               return (
                 <article key={r.id} className="card space-y-3">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-[12px] text-ink-mute w-7">{r.id}</span><h3 className="text-[17px]">{r.title}</h3>
+                    <h3 className="text-[17px]">{r.title}</h3>
                     <Chip tone={kindTone(r.kind)}>{r.kind}</Chip><span className="tag">{r.check}</span>{r.severity === "warn" && <span className="tag">warn only</span>}
                   </div>
                   {r.source_sentence && <p className="text-[12.5px] text-ink-mute italic">“{r.source_sentence}”</p>}

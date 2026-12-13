@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRuleNames } from "@/lib/rules";
 import { api } from "@/lib/api";
 import { Empty, Err, PageHeader } from "@/components/Shell";
 import ReviewCard from "@/components/ReviewCard";
 
 export default function Queue() {
+  const name = useRuleNames();
   const [items, setItems] = useState<any[] | null>(null); const [err, setErr] = useState("");
   const [ov, setOv] = useState<Record<string, { rule: string; reason: string }>>({});
   const load = () => api("/queue").then(setItems).catch((e) => setErr(e.message));
@@ -29,7 +31,7 @@ export default function Queue() {
                 <button className="btn-ghost" onClick={() => act(r.id, "REJECT", { reason: "rejected by reviewer" })}>Reject</button>
                 <span className="w-px h-6 bg-sand-300 mx-2" />
                 <select className="input !w-auto !py-1.5" value={o.rule} onChange={(e) => setOv({ ...ov, [r.id]: { ...o, rule: e.target.value } })}>
-                  <option value="">Disagree with…</option>{[...new Set(r.results.map((x: any) => x.rule_key))].map((k: any) => <option key={k}>{k}</option>)}
+                  <option value="">Disagree with…</option>{[...new Set(r.results.map((x: any) => x.rule_key))].map((k: any) => <option key={k} value={k}>{name(k)}</option>)}
                 </select>
                 <input className="input !w-64 !py-1.5" placeholder="Why the verdict is wrong" value={o.reason} onChange={(e) => setOv({ ...ov, [r.id]: { ...o, reason: e.target.value } })} />
                 <button className="btn-ghost" disabled={!o.rule || !o.reason} onClick={() => act(r.id, "OVERRIDE", { rule_key: o.rule, reason: o.reason })}>Override</button>
