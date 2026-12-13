@@ -107,3 +107,15 @@ def test_aggregate(rules):
     assert aggregate_verdict([mk("S1", "unsure"), mk("H1", "fail")], R) == "FAIL"
     warn = {**R, "S1": R["S1"].model_copy(update={"severity": "warn"})}
     assert aggregate_verdict([mk("S1", "fail")], warn) == "PASS"
+
+
+def test_fail_closed_keeps_finished_code_checks(rules, claims):
+    from app.services import saved_results
+    class Boom(MockProvider):
+        def judge(self, **kw): raise RuntimeError("quota")
+    g, cfg, st = run(rules, claims, {**OK, "primary_text": "Our mattress cures back pain."}, Boom(S))
+    assert st.next == ("escalate_to_human",)
+    hist, verdict = saved_results(st.values)
+    assert verdict == "FAIL" and any(r["rule_id"] == "H1" and r["verdict"] == "fail" for r in hist[0]["results"])
+    g2, cfg2, ok = run(rules, claims, OK, Boom(S))
+    assert saved_results(ok.values)[1] is None  # nothing failed in code: no verdict, a person decides

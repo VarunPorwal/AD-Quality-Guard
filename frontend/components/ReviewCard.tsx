@@ -15,17 +15,19 @@ export default function ReviewCard({ r, children }: { r: any; children?: React.R
   const ev = last.map((x: any) => x.evidence);
   const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
   const failed = last.filter((x: any) => x.verdict !== "pass");
+  const incomplete = (r.detail?.errors?.length ?? 0) > 0 || last.length === 0;
+  const state = failed.some((x: any) => x.verdict === "fail") ? "fix" : incomplete || r.status === "NEEDS_HUMAN" || failed.length ? "person" : "ok";
   return (
     <div className="card !p-0 overflow-hidden">
       <div className="px-7 pt-6 pb-5 border-b border-sand-200 flex items-start gap-4 flex-wrap">
-        <span className={`w-12 h-12 rounded-full grid place-items-center text-white text-[22px] font-bold shrink-0 ${failed.length === 0 ? "bg-ok" : "bg-bad"}`}>{failed.length === 0 ? "✓" : "!"}</span>
+        <span className={`w-12 h-12 rounded-full grid place-items-center text-white text-[22px] font-bold shrink-0 ${state === "ok" ? "bg-ok" : state === "fix" ? "bg-bad" : "bg-warn"}`}>{state === "ok" ? "✓" : state === "fix" ? "!" : "?"}</span>
         <div className="flex-1 min-w-0">
-          <h3 className="text-[24px] leading-tight">{failed.length === 0 ? (r.attempts > 0 ? "Fixed and ready to approve" : "Ready to approve") : `${failed.length} thing${failed.length > 1 ? "s" : ""} to fix`}</h3>
-          <p className="text-ink-mute text-[14.5px] mt-0.5">{failed.length === 0 ? `Passed all ${last.length} rules` : `${last.length - failed.length} of ${last.length} rules passed`}{r.attempts > 0 && ` · we suggested ${r.attempts} rewrite${r.attempts > 1 ? "s" : ""}`} · checked in {(r.latency_ms / 1000).toFixed(1)}s</p>
+          <h3 className="text-[24px] leading-tight">{state === "ok" ? (r.attempts > 0 ? "Fixed and ready to approve" : "Ready to approve") : state === "fix" ? `${failed.length} thing${failed.length > 1 ? "s" : ""} to fix` : "A person needs to look at this"}</h3>
+          <p className="text-ink-mute text-[14.5px] mt-0.5">{incomplete ? (last.length ? `Only ${last.length} of the rules could be checked` : "The checks could not run") : failed.length === 0 ? `Passed all ${last.length} rules` : `${last.length - failed.length} of ${last.length} rules passed`}{r.attempts > 0 && ` · we suggested ${r.attempts} rewrite${r.attempts > 1 ? "s" : ""}`} · checked in {(r.latency_ms / 1000).toFixed(1)}s</p>
         </div>
         <div className="flex gap-2 flex-wrap">{trace.includes("escalate_to_human") && <Chip tone="warn">Needs a person&apos;s judgement</Chip>}<Chip v={r.status}>{r.status === "AWAITING_APPROVAL" ? "Waiting for approval" : r.status.replace("_", " ").toLowerCase()}</Chip></div>
       </div>
-      {(r.detail?.errors?.length ?? 0) > 0 && <div className="px-6 py-3 bg-bad-bg text-bad text-[13px]">We could not finish every check, so a person needs to look at this one.</div>}
+      {(r.detail?.errors?.length ?? 0) > 0 && <div className="px-6 py-3 bg-bad-bg text-bad text-[13px]">{/quota|429|RESOURCE_EXHAUSTED/i.test(r.detail.errors.join(" ")) ? "The checker hit its daily usage limit before finishing, so this ad went to a person instead of passing." : "Some checks could not finish, so this ad went to a person instead of passing."}</div>}
       <div className="grid md:grid-cols-[1fr_1.1fr]">
         <div className="p-6 md:border-r border-sand-200 bg-sand-50">
           <div className="flex items-center justify-between mb-1.5"><div className="label !mb-0">{hasRewrite ? (showOrig ? "Your original" : "Ad with suggested fix") : "Your ad"}</div>
@@ -46,8 +48,8 @@ export default function ReviewCard({ r, children }: { r: any; children?: React.R
               <div className="flex items-center gap-2 flex-wrap"><span className="font-semibold text-[15.5px]">{name(x.rule_key)}</span><Chip v={x.verdict}>{x.verdict === "unsure" ? "Not sure" : "Breaks the rule"}</Chip></div>
               <p className="text-[14.5px] mt-1.5 text-ink-soft">{x.evidence && (x.rule_key.startsWith("V") ? <span className="italic mr-1">{x.evidence}.</span> : <mark className="bg-[#F6DFA4] rounded px-1 mr-1">{x.evidence}</mark>)}{x.reason}</p>
             </li>))}</ul></>}
-          <button onClick={() => setShowPassed(!showPassed)} className="w-full flex items-center justify-between rounded-xl bg-ok-bg/60 border border-ok/15 px-4 py-3 text-left">
-            <span className="font-semibold text-ok text-[15px]">✓ {last.length - failed.length} rules passed</span><span className="text-[13.5px] text-ok/80">{showPassed ? "Hide" : "Show"}</span></button>
+          {last.length - failed.length > 0 && <button onClick={() => setShowPassed(!showPassed)} className="w-full flex items-center justify-between rounded-xl bg-ok-bg/60 border border-ok/15 px-4 py-3 text-left">
+            <span className="font-semibold text-ok text-[15px]">✓ {last.length - failed.length} rules passed</span><span className="text-[13.5px] text-ok/80">{showPassed ? "Hide" : "Show"}</span></button>}
           {showPassed && <ul className="mt-2 divide-y divide-sand-200">{last.filter((x: any) => x.verdict === "pass").map((x: any, i: number) => <li key={i} className="py-2 text-[14.5px] flex justify-between"><span>{name(x.rule_key)}</span><span className="text-ok">✓</span></li>)}</ul>}
         </div>
       </div>

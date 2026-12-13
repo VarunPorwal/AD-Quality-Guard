@@ -218,14 +218,29 @@ def rollback(s: Session, version: int, actor: str) -> dict:
 
 
 # ------------------------------------------------------------------ reviews
+def saved_results(v: dict) -> tuple[list[dict], str | None]:
+    """History and verdict to persist. If the pipeline stopped early (fail closed), keep the checks that did finish,
+    so the person who picks it up sees them. A hard rule that failed in code is a FAIL whatever happened later."""
+    hist, verdict = list(v.get("history", [])), v.get("verdict")
+    if v.get("failed"):
+        partial = v.get("det_results", []) + v.get("text_results", []) + v.get("vision_results", [])
+        attempt = v.get("attempt", 0)
+        if partial and not any(h["attempt"] == attempt for h in hist):
+            hist.append({"attempt": attempt, "results": partial})
+        if verdict is None and any(r["verdict"] == "fail" for r in v.get("det_results", [])):
+            verdict = "FAIL"
+    return hist, verdict
+
+
 def sync_review(s: Session, rev: db.Review, graph, cfg: dict, elapsed_ms: int | None = None):
     st = graph.get_state(cfg); v = st.values
     nxt = st.next[0] if st.next else None
     status = {"human_approval": "AWAITING_APPROVAL", "escalate_to_human": "NEEDS_HUMAN"}.get(nxt) or v.get("status", "NEEDS_HUMAN")
     if status == "RUNNING":
         status = "NEEDS_HUMAN"
-    rev.status, rev.verdict, rev.attempts = status, v.get("verdict"), v.get("attempt", 0)
-    rev.first_pass = rev.attempts == 0 and v.get("verdict") == "PASS"
+    history, verdict = saved_results(v)
+    rev.status, rev.verdict, rev.attempts = status, verdict, v.get("attempt", 0)
+    rev.first_pass = rev.attempts == 0 and verdict == "PASS"
     rev.escalated = status == "NEEDS_HUMAN" or bool(v.get("failed"))
     rev.cost_usd = v.get("cost_usd", 0.0)
     if elapsed_ms is not None:
@@ -237,7 +252,7 @@ def sync_review(s: Session, rev: db.Review, graph, cfg: dict, elapsed_ms: int | 
     if status in ("APPROVED", "REJECTED"):
         rev.completed_at = db.now()
     s.query(db.RuleResultRow).filter_by(review_id=rev.id).delete(); s.query(db.RewriteRow).filter_by(review_id=rev.id).delete()
-    for h in v.get("history", []):
+    for h in history:
         for r in h["results"]:
             s.add(db.RuleResultRow(review_id=rev.id, attempt=h["attempt"], rule_key=r["rule_id"], verdict=r["verdict"],
                                    confidence=r["confidence"], evidence=r["evidence"], reason=r["reason"], source=r["source"], model=r["model"]))
