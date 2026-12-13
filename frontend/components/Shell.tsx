@@ -38,7 +38,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {isOn(h) && <i className="absolute -left-4 top-2 bottom-2 w-[3px] rounded-r bg-gold-light" />}
       <I size={small ? 17 : 19} strokeWidth={1.7} className={isOn(h) ? "text-gold-light" : "text-white/55 group-hover:text-white/80"} />
       <span className="flex-1">{l}</span>
-      {h === "/queue" && !!waiting && <span className="rounded-full bg-gold-light text-navy-900 text-[12px] font-bold min-w-[22px] text-center px-1.5 leading-[20px]">{waiting}</span>}
+      {h === "/queue" && !!waiting && <span className="rounded-full bg-white text-navy-900 text-[12px] font-bold min-w-[22px] text-center px-1.5 leading-[20px]">{waiting}</span>}
     </Link>);
   const roleSelect = (cls = "") => (
     <select aria-label="Your role" className={`bg-transparent text-white text-[14px] rounded-lg px-2.5 py-2 border border-white/20 focus:outline-none hover:border-white/40 [color-scheme:dark] ${cls}`} value={role}
@@ -67,8 +67,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <div className="lg:pl-[252px] min-h-screen flex flex-col">
         {!!waiting && !path.startsWith("/queue") && (
-          <Link href="/queue" className="bg-navy text-white text-center text-[15px] py-2.5 px-8 hover:bg-navy-900 transition">
-            <span className="uppercase font-medium tracking-[.02em]">Waiting on you:</span> <span className="font-bold text-gold-light">{waiting} ad{waiting > 1 ? "s" : ""} ready for a decision</span> <ArrowRight size={15} className="inline -mt-0.5" />
+          <Link href="/queue" className="bg-accent-tint text-ink text-center text-[14.5px] py-2.5 px-8 border-b border-sand-200 hover:bg-beige-200/60 transition">
+            Waiting on you: <span className="font-bold text-accent">{waiting} ad{waiting > 1 ? "s" : ""} ready for a decision</span> <ArrowRight size={15} className="inline -mt-0.5" />
           </Link>)}
         <main className="flex-1 px-5 lg:px-10 pb-16">{children}</main>
       </div>
@@ -80,12 +80,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 export function PageHeader({ eyebrow, title, sub, action, children }: { eyebrow: string; title: string; sub?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   const clean = title.replace(/[*_]/g, "");
   return (
-    <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 mb-8 py-10 bg-hero border-b border-sand-200">
+    <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 mb-7 py-9 bg-hero border-b border-sand-200">
       <div className="flex items-end justify-between gap-6 flex-wrap">
         <div>
           <div className="eyebrow mb-2.5">{eyebrow}</div>
-          <h1 className="text-[38px] leading-[1.12] max-w-3xl">{clean}</h1>
-          {sub && <p className="text-ink-soft mt-2.5 max-w-2xl text-[17px] leading-relaxed">{sub}</p>}
+          <h1 className="text-[36px] leading-[1.12] max-w-3xl">{clean}</h1>
+          {sub && <p className="text-ink-soft mt-2 max-w-2xl text-[16px] leading-relaxed">{sub}</p>}
         </div>
         {action}
       </div>
@@ -98,7 +98,7 @@ export function PageHeader({ eyebrow, title, sub, action, children }: { eyebrow:
 export const statusLabel = (s: string) => ({ AWAITING_APPROVAL: "Waiting for approval", NEEDS_HUMAN: "Needs a person", APPROVED: "Approved", REJECTED: "Sent back", RUNNING: "Checking" } as Record<string, string>)[s] ?? s.toLowerCase();
 
 const TONE: Record<string, string> = {
-  good: "bg-ok-bg text-ok", bad: "bg-bad-bg text-bad", warn: "bg-warn-bg text-warn", neutral: "bg-sand-200 text-ink-soft", info: "bg-mist-100 text-mist-700",
+  good: "text-ok", bad: "text-bad", warn: "text-warn", neutral: "text-ink-soft", info: "text-accent",
 };
 export const toneOf = (v?: string | null) =>
   ["pass", "PASS", "APPROVED", "ACTIVE", "ACCEPTED"].includes(v ?? "") ? "good"
@@ -108,8 +108,8 @@ export const toneOf = (v?: string | null) =>
 
 export function Chip({ v, tone, children }: { v?: string | null; tone?: string; children?: React.ReactNode }) {
   const t = tone ?? toneOf(v);
-  const dot = { good: "#2E7D4F", bad: "#B03A2E", warn: "#8F6C1A", info: "#3E5A70", neutral: "#757A8E" }[t];
-  return <span className={`pill ${TONE[t]}`}><i className="w-1.5 h-1.5 rounded-full" style={{ background: dot }} />{children ?? v}</span>;
+  const dot = { good: "bg-ok", bad: "bg-bad", warn: "bg-warn", info: "bg-accent", neutral: "bg-ink-mute" }[t];
+  return <span className={`pill border border-sand-200 bg-sand-50 whitespace-nowrap ${TONE[t]}`}><i className={`w-2 h-2 rounded-full ${dot}`} />{children ?? v}</span>;
 }
 
 export function Err({ e }: { e: string }) {
@@ -130,10 +130,10 @@ export function Highlight({ text, evidence }: { text: string; evidence: (string 
 /** Light KPI card for body content. */
 export function Stat({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: "good" | "bad" }) {
   return (
-    <div className={`card !p-4 ${tone === "bad" ? "!border-bad/40" : ""}`} title={hint}>
-      <div className="label !mb-2">{label}</div>
+    <div className={`card !p-5 ${tone === "bad" ? "!border-bad/40" : ""}`} title={hint}>
+      <div className="text-[13.5px] font-semibold text-ink-soft mb-1.5">{label}</div>
       <div className={`font-serif font-bold text-[32px] leading-none ${tone === "bad" ? "text-bad" : tone === "good" ? "text-ok" : ""}`}>{value}</div>
-      {hint && <div className="text-[11.5px] text-ink-mute mt-2 leading-snug">{hint}</div>}
+      {hint && <div className="text-[12.5px] text-ink-mute mt-2 leading-snug">{hint}</div>}
     </div>
   );
 }

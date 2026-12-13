@@ -52,7 +52,7 @@ export default function Home() {
 
   return (
     <>
-      <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 bg-hero border-b border-sand-200">
+      <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 bg-hero">
         <div className="py-14 grid xl:grid-cols-[1.15fr_1fr] gap-10 items-center">
           <div>
             <h1 className="text-[46px] leading-[1.08]">Every ad, checked before it goes live.</h1>
@@ -67,9 +67,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 bg-navy text-white">
+      <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 bg-sand-50 border-b border-sand-200">
         <div className="py-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-          {PROMISES.map(([I, t]) => <div key={t} className="flex items-center justify-center gap-3 text-[16.5px]"><I size={22} strokeWidth={1.5} className="text-gold-light shrink-0" />{t}</div>)}
+          {PROMISES.map(([I, t]) => <div key={t} className="flex items-center justify-center gap-3 text-[15.5px] text-ink-soft"><I size={20} strokeWidth={1.6} className="text-accent shrink-0" />{t}</div>)}
         </div>
       </section>
 

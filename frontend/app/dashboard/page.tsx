@@ -46,14 +46,14 @@ export default function Dashboard() {
         <Compare title="Ads approved first time" sub="Share of ads that pass without changes." before={d.baseline.first_pass_rate} now={d.first_pass_rate} fmt={(v) => pct(v)} better="up" />
         <Compare title="Rounds of changes per ad" sub="How many times an ad goes back and forth." before={d.baseline.avg_revision_rounds} now={d.avg_revision_rounds} fmt={(v) => v.toFixed(1)} better="down" />
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 mt-5 bg-navy text-white rounded-2xl overflow-hidden">
-        {facts.map(([v, l], i) => <div key={l} className={`px-6 py-6 ${i ? "lg:border-l border-white/15" : ""}`}><div className="font-serif font-bold text-[36px] text-gold-light leading-none">{v}</div><div className="text-white/75 mt-2 text-[15px]">{l}</div></div>)}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+        {facts.map(([v, l]) => <div key={l} className="card !p-5"><div className="font-serif font-bold text-[32px] leading-none">{v}</div><div className="text-ink-mute mt-2 text-[14px]">{l}</div></div>)}
       </div>
       <div className="grid lg:grid-cols-[1.3fr_1fr] gap-5 mt-5">
         <div className="card">
           <div className="eyebrow mb-1">Our decision</div>
           <h3 className="text-[24px]">Should we use it more widely?</h3>
-          <ol className="flex mt-5 rounded-xl overflow-hidden border border-sand-200">{STATES.map(([k, l]) => <li key={k} className={`flex-1 text-center py-3 text-[14px] font-semibold ${k === s ? "bg-navy text-white" : "bg-sand-100 text-ink-mute"}`}>{l}</li>)}</ol>
+          <ol className="flex mt-5 rounded-xl overflow-hidden border border-sand-200">{STATES.map(([k, l]) => <li key={k} className={`flex-1 text-center py-3 text-[14px] font-semibold ${k === s ? "bg-accent text-white" : "bg-sand-50 text-ink-mute"}`}>{l}</li>)}</ol>
           <p className="text-ink-soft mt-4">We roll it out wider once ads are approved first time more often than before and reviewers rarely disagree with it, two weeks in a row. If not, we improve the rules and test again.</p>
         </div>
         <div className="card">

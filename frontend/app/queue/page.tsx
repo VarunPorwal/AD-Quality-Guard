@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { useRuleNames } from "@/lib/rules";
 import { api } from "@/lib/api";
-import { Empty, Err, PageHeader } from "@/components/Shell";
+import { Empty, Err, PageHeader, Stat } from "@/components/Shell";
 import ReviewCard from "@/components/ReviewCard";
 
 /** What a waiting ad needs from the reviewer, from its latest results. */
@@ -14,9 +14,9 @@ function kindOf(r: any): "ready" | "fix" | "person" {
   return "ready";
 }
 const KIND = {
-  ready: { icon: "✓", dot: "bg-ok", label: "Ready to approve" },
-  fix: { icon: "!", dot: "bg-bad", label: "Breaks a rule" },
-  person: { icon: "?", dot: "bg-warn", label: "Needs your judgement" },
+  ready: { dot: "bg-ok", label: "Ready to approve" },
+  fix: { dot: "bg-bad", label: "Breaks a rule" },
+  person: { dot: "bg-warn", label: "Needs your judgement" },
 } as const;
 
 function ago(iso: string) {
@@ -32,9 +32,14 @@ export default function Queue() {
   const name = useRuleNames();
   const [items, setItems] = useState<any[] | null>(null); const [err, setErr] = useState("");
   const [sel, setSel] = useState<string | null>(null); const [f, setF] = useState("all"); const [q, setQ] = useState("");
+  const [m, setM] = useState<any>(null); const [total, setTotal] = useState<number | null>(null);
   const [ov, setOv] = useState({ rule: "", reason: "" }); const [busy, setBusy] = useState(false); const [flash, setFlash] = useState("");
   const load = () => api("/queue").then((xs: any[]) => { setItems(xs); return xs; }).catch((e) => { setErr(e.message); return []; });
-  useEffect(() => { load().then((xs) => xs[0] && setSel(xs[0].id)); }, []);
+  useEffect(() => {
+    load().then((xs) => xs[0] && setSel(xs[0].id));
+    api("/evals").then((e: any[]) => setM(e[0]?.metrics ?? null)).catch(() => {});
+    api("/reviews").then((rs: any[]) => setTotal(rs.length)).catch(() => {});
+  }, []);
 
   const shown = useMemo(() => (items ?? []).filter((r) => (f === "all" || kindOf(r) === f) && (!q || (r.detail?.final_ad?.headline ?? r.ad.headline).toLowerCase().includes(q.toLowerCase()))), [items, f, q]);
   const cur = (items ?? []).find((r) => r.id === sel) ?? shown[0];
@@ -58,29 +63,35 @@ export default function Queue() {
     <>
       <PageHeader eyebrow="Waiting for you" title="Waiting for your decision" sub="Pick an ad on the left to see why it was flagged and what we changed. Nothing goes live until you approve it." />
       <Err e={err} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <Stat label="Rule-breaking ads let through" value={m ? m.hard_false_passes : "–"} hint="In testing. Should always be 0" tone={m && m.hard_false_passes ? "bad" : undefined} />
+        <Stat label="Matches your team" value={m ? `${Math.round(m.verdict_agreement * 100)}%` : "–"} hint={m ? `on ${m.n_ads} test ads` : "No test run yet"} />
+        <Stat label="Cost per ad" value={m?.cost_per_ad_usd != null ? `$${m.cost_per_ad_usd.toFixed(4)}` : "–"} hint="to check one ad" />
+        <Stat label="Checked so far" value={total ?? "–"} hint={`${items?.length ?? 0} waiting for a decision`} />
+      </div>
       {items === null ? <div className="skeleton h-96" /> : items.length === 0 ? <Empty title="You're all caught up" sub="Checked ads that need your approval will appear here." /> : (
-        <div className="grid lg:grid-cols-[360px_1fr] gap-6 items-start">
+        <div className="grid lg:grid-cols-[340px_1fr] gap-5 items-start">
           {/* Inbox */}
-          <aside className="bg-sand-50 rounded-2xl shadow-soft border border-sand-200/80 overflow-hidden lg:sticky lg:top-6">
+          <aside className="card !p-0 overflow-hidden lg:sticky lg:top-6">
             <div className="p-3 border-b border-sand-200 space-y-2.5">
-              <label className="flex items-center gap-2 rounded-lg bg-sand-100 px-3 py-2"><Search size={16} className="text-ink-mute" />
+              <label className="flex items-center gap-2 rounded-lg border border-sand-200 bg-sand-50 px-3 py-2 focus-within:border-accent"><Search size={16} className="text-ink-mute" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search headlines" className="bg-transparent outline-none text-[14.5px] w-full" /></label>
               <div className="flex flex-wrap gap-1.5">{FILTERS.map(([k, l]) => (
-                <button key={k} onClick={() => setF(k)} className={`rounded-full px-3 py-1 text-[13px] font-medium border transition ${f === k ? "bg-accent text-white border-accent" : "bg-sand-50 border-sand-300 text-ink-soft hover:border-navy/40"}`}>
+                <button key={k} onClick={() => setF(k)} className={`rounded-full px-3 py-1 text-[13px] font-medium border transition ${f === k ? "bg-accent text-white border-accent" : "bg-sand-50 border-sand-300 text-ink-soft hover:border-ink-mute/50"}`}>
                   {l} <span className={f === k ? "text-white/70" : "text-ink-mute"}>{count(k)}</span></button>))}</div>
             </div>
-            <ul className="max-h-[calc(100vh-260px)] overflow-y-auto">
+            <ul className="max-h-[calc(100vh-220px)] overflow-y-auto">
               {shown.length === 0 && <li className="p-6 text-center text-ink-mute text-[14px]">No ads match.</li>}
               {shown.map((r) => {
                 const k = KIND[kindOf(r)]; const on = cur?.id === r.id;
                 const h = r.detail?.final_ad?.headline ?? r.ad.headline;
                 return (
                   <li key={r.id}>
-                    <button onClick={() => setSel(r.id)} className={`w-full text-left flex items-start gap-3 px-4 py-3.5 border-b border-sand-200 transition relative ${on ? "bg-beige-100" : "hover:bg-sand-100/70"}`}>
+                    <button onClick={() => setSel(r.id)} className={`w-full text-left flex items-center gap-3 px-4 py-3 border-b border-sand-200 transition relative ${on ? "bg-beige-100" : "hover:bg-sand-100/70"}`}>
                       {on && <i className="absolute left-0 top-0 bottom-0 w-[3px] bg-accent" />}
-                      <span className={`w-8 h-8 shrink-0 rounded-full grid place-items-center text-white text-[14px] font-bold ${k.dot}`}>{k.icon}</span>
+                      <span title={k.label} className={`w-2.5 h-2.5 shrink-0 rounded-full ${k.dot}`} />
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-[15px] truncate">{h}</span>
+                        <span className="block font-semibold text-[14.5px] truncate">{h}</span>
                         <span className="block text-[13px] text-ink-mute truncate">{k.label}{r.attempts > 0 ? " · fixed by us" : ""} · {ago(r.created_at)}</span>
                       </span>
                     </button>
