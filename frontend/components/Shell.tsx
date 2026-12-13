@@ -3,7 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const NAV: [string, string][] = [["/overview", "Overview"], ["/review", "Review"], ["/workflow", "Workflow"], ["/queue", "Queue"], ["/rulebook", "Rulebook"], ["/evals", "Evals"], ["/dashboard", "Impact"]];
+const NAV: [string, string][] = [["/overview", "Home"], ["/review", "Check an ad"], ["/queue", "Waiting for you"], ["/rulebook", "Rules"]];
+const ADMIN: [string, string][] = [["/dashboard", "Impact"], ["/evals", "Accuracy"], ["/workflow", "How it works"]];
 const ROLES: [string, string][] = [["creative_lead", "Creative lead"], ["reviewer", "Reviewer"], ["viewer", "Viewer"]];
 
 function Mark() {
@@ -29,6 +30,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               const on = h === "/overview" ? path === "/" || path.startsWith(h) : path.startsWith(h);
               return <Link key={h} href={h === "/overview" ? "/" : h} className={`px-3.5 flex items-center relative transition ${on ? "text-white" : "text-white/60 hover:text-white"}`}><span className="text-white/35 mr-1.5">{String(i + 1).padStart(2, "0")}</span>{l}{on && <i className="absolute left-3 right-3 bottom-0 h-[2px] bg-gold" />}</Link>;
             })}
+            {role === "creative_lead" && <span className="ml-3 pl-4 border-l border-white/15 flex items-stretch">{ADMIN.map(([h, l]) => <Link key={h} href={h} className={`px-3 flex items-center relative normal-case tracking-normal text-[12px] ${path.startsWith(h) ? "text-white" : "text-white/40 hover:text-white"}`}>{l}{path.startsWith(h) && <i className="absolute left-3 right-3 bottom-0 h-[2px] bg-gold" />}</Link>)}</span>}
           </nav>
           <div className="ml-auto hidden md:flex items-center gap-3">
             <span className="hidden lg:flex items-center gap-1.5 text-[11.5px] text-white/60"><i className="w-1.5 h-1.5 rounded-full bg-[#3DD9A0] shadow-[0_0_8px_#3DD9A0]" />Live</span>
