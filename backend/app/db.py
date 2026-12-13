@@ -191,7 +191,9 @@ def make_engine(url: str):
         if url in ("sqlite://", "sqlite:///:memory:"):
             kw["poolclass"] = StaticPool
         return create_engine(url, **kw)
-    return create_engine(url.replace("postgresql://", "postgresql+psycopg://"), pool_pre_ping=True)
+    # Neon pooled (pgbouncer, transaction mode) endpoints cannot use server-side prepared statements
+    return create_engine(url.replace("postgresql://", "postgresql+psycopg://"), pool_pre_ping=True, pool_size=5,
+                         connect_args={"prepare_threshold": None})
 
 
 def make_sessionmaker(engine):

@@ -36,7 +36,8 @@ class Ctx:
                 from langgraph.checkpoint.postgres import PostgresSaver
                 from psycopg.rows import dict_row
                 from psycopg_pool import ConnectionPool
-                pool = ConnectionPool(self.settings.database_url.replace("+psycopg", ""), max_size=10,
+                url = self.settings.database_url_unpooled or self.settings.database_url
+                pool = ConnectionPool(url.replace("+psycopg", ""), max_size=10,
                                       kwargs={"autocommit": True, "row_factory": dict_row})
                 saver = PostgresSaver(pool); saver.setup(); return saver
             except Exception as e:

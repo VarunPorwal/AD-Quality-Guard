@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]  # repo root
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     database_url: str = "sqlite:///./aqg.db"
+    database_url_unpooled: str = ""  # Neon direct connection, used for the LangGraph checkpointer
     llm_provider: str = "mock"  # mock | gemini
     google_api_key: str = ""
     model_fast: str = "mock-fast"
