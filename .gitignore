@@ -8,3 +8,4 @@ node_modules/
 *.egg-info/
 next-env.d.ts
 frontend/.vercel
+.neon
