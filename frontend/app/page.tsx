@@ -9,12 +9,15 @@ export default function Home() {
   const [recent, setRecent] = useState<any[]>([]);
   const [q, setQ] = useState<any[]>([]);
   const [rules, setRules] = useState<any[]>([]);
+  const [names, setNames] = useState<Record<string, string>>({});
   const [err, setErr] = useState("");
 
   useEffect(() => {
     Promise.all([api("/reviews"), api("/queue"), api("/metrics/rules").catch(() => [])])
       .then(([c, qu, r]) => { setRecent(c.slice(0, 6)); setQ(qu); setRules(r.slice(0, 3)); })
       .catch((e) => setErr(e.message));
+    api("/rulebooks").then((vs: any[]) => api(`/rulebooks/${(vs.find((x) => x.status === "ACTIVE") ?? vs[0]).version}`))
+      .then((rb: any) => setNames(Object.fromEntries(rb.rules.map((x: any) => [x.id, x.title])))).catch(() => {});
   }, []);
 
   return (
@@ -60,7 +63,7 @@ export default function Home() {
             <h3 className="text-[16px] mb-1">Common reasons ads get stopped</h3>
             <p className="text-ink-mute text-[13px] mb-3">Check these before you submit.</p>
             <ul className="space-y-2">
-              {rules.map((r) => <li key={r.rule} className="flex justify-between text-[14px]"><span className="font-semibold">{r.title || r.rule}</span><span className="text-ink-mute tabular-nums">{r.fails}×</span></li>)}
+              {rules.map((r) => <li key={r.rule} className="flex justify-between text-[14px]"><span className="font-semibold">{names[r.rule] || r.rule}</span><span className="text-ink-mute tabular-nums">{r.fails}×</span></li>)}
             </ul>
           </section>
         )}
