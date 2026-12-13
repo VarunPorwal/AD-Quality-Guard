@@ -79,8 +79,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 export function PageHeader({ eyebrow, title, sub, action, children }: { eyebrow: string; title: string; sub?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   const clean = title.replace(/[*_]/g, "");
   return (
-    <section className="relative w-screen left-1/2 -translate-x-1/2 mb-10 overflow-hidden" style={{ background: "linear-gradient(100deg, #D9C7A7 0%, #E9DDC8 45%, #F1EADF 100%)" }}>
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(600px 260px at 85% 20%, rgba(255,255,255,.55), transparent 70%)" }} />
+    <section className="relative w-screen left-1/2 -translate-x-1/2 mb-10 overflow-hidden" style={{ background: "#E4D7C1" }}>
       <div className="relative max-w-[1280px] mx-auto px-6 py-12">
         <div className="flex items-end justify-between gap-6 flex-wrap">
           <div>

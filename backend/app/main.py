@@ -185,7 +185,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/reviews")
     def reviews_list(s: Session = Depends(session), _=Depends(auth.require(*auth.ANY))):
         return [{"id": r.id, "status": r.status, "verdict": r.verdict, "created_at": r.created_at,
-                 "headline": s.get(db.Ad, r.ad_id).headline} for r in s.scalars(select(db.Review).order_by(db.Review.created_at.desc()).limit(50))]
+                 "headline": s.get(db.Ad, r.ad_id).headline, "attempts": r.attempts} for r in s.scalars(select(db.Review).order_by(db.Review.created_at.desc()).limit(50))]
 
     # ---------------- evals
     class EvalReq(BaseModel):

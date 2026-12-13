@@ -15,7 +15,7 @@
 }
 
 @layer components {
-  .card { @apply bg-white rounded-2xl p-6 shadow-soft border border-sand-200/80; animation: rise .45s ease both; }
+  .card { @apply bg-white rounded-2xl p-6 shadow-soft border border-sand-200/80; }
   .card-flat { @apply bg-sand-100 border border-sand-200 rounded-xl p-4; }
   .btn { @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-[15px] font-semibold bg-navy text-white transition hover:bg-navy-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed; }
   .btn-accent { @apply btn; }

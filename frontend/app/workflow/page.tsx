@@ -25,8 +25,8 @@ export default function Workflow() {
       <h2 className="text-[32px] text-center mt-10">Our promises</h2>
       <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5 mt-7">
         {PROMISES.map(([I, t, d]) => (
-          <div key={t} className="card"><span className="w-11 h-11 rounded-xl bg-gold-bg text-gold grid place-items-center"><I size={22} strokeWidth={1.6} /></span>
-            <h3 className="text-[20px] mt-4">{t}</h3><p className="text-ink-soft mt-1.5">{d}</p></div>))}
+          <div key={t} className="card"><I size={22} strokeWidth={1.6} className="text-gold" />
+            <h3 className="text-[20px] mt-3">{t}</h3><p className="text-ink-soft mt-1.5">{d}</p></div>))}
       </div>
     </>
   );
