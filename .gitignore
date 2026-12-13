@@ -10,3 +10,6 @@ next-env.d.ts
 frontend/.vercel
 .neon
 .env.local
+.vercel
+.env*
+.vercel
