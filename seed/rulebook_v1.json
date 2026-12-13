@@ -1,0 +1,365 @@
+[
+ {
+  "id": "H1",
+  "title": "No medical or health claims",
+  "kind": "hard",
+  "check": "banned_terms",
+  "params": {
+   "terms": [
+    "cure",
+    "cures",
+    "cured",
+    "treat",
+    "treats",
+    "treatment",
+    "heal",
+    "heals",
+    "healing",
+    "therapy",
+    "therapeutic",
+    "relieves back pain",
+    "relieve back pain",
+    "relieves pain",
+    "clinically proven",
+    "doctor-recommended",
+    "doctor recommended"
+   ]
+  },
+  "rubric": null,
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Breathable foams for comfortable nights.",
+    "label": "pass"
+   },
+   {
+    "text": "Our mattress relieves back pain in a week.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "No medical or health claims"
+ },
+ {
+  "id": "H2",
+  "title": "Every claim maps to an approved claim",
+  "kind": "hard",
+  "check": "claims_allowlist",
+  "params": {},
+  "rubric": null,
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Try it for 100 nights at home.",
+    "label": "pass"
+   },
+   {
+    "text": "Try it for 200 nights at home.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Every claim maps to an approved claim"
+ },
+ {
+  "id": "H3",
+  "title": "Discount requires 'Terms apply'",
+  "kind": "hard",
+  "check": "required_text_if",
+  "params": {
+   "trigger_regex": "\\d+\\s*%\\s*off|save\\s*(\\$\\s*\\d+|\\d+\\s*%)|\\$\\s*\\d+\\s*off",
+   "required_text": "Terms apply"
+  },
+  "rubric": null,
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Save 20% this month. Terms apply.",
+    "label": "pass"
+   },
+   {
+    "text": "Save 20% this month.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Discount requires 'Terms apply'"
+ },
+ {
+  "id": "H4",
+  "title": "Discount must not exceed 50%",
+  "kind": "hard",
+  "check": "regex_forbid",
+  "params": {
+   "patterns": [
+    "(\\d{1,3})\\s*%\\s*off",
+    "save\\s*(\\d{1,3})\\s*%",
+    "up to (\\d{1,3})\\s*%"
+   ],
+   "max_value": 50
+  },
+  "rubric": null,
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Save 30%. Terms apply.",
+    "label": "pass"
+   },
+   {
+    "text": "Save 70% on every mattress.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Discount must not exceed 50%"
+ },
+ {
+  "id": "H5",
+  "title": "Length limits",
+  "kind": "hard",
+  "check": "max_length",
+  "params": {
+   "fields": {
+    "headline": 40,
+    "primary_text": 125,
+    "cta": 20
+   }
+  },
+  "rubric": null,
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Sleep cooler, wake brighter",
+    "label": "pass"
+   },
+   {
+    "text": "Sleep cooler, wake brighter, and feel better every single morning",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Length limits"
+ },
+ {
+  "id": "H6",
+  "title": "No competitor brand names",
+  "kind": "hard",
+  "check": "competitor_mention",
+  "params": {
+   "names": [
+    "DreamCloud",
+    "Nimbus Rest",
+    "SlumberCo",
+    "Cloudnine Beds",
+    "Restora",
+    "Eight Hills",
+    "Casperly",
+    "TuftNest"
+   ]
+  },
+  "rubric": null,
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Made for every sleeper.",
+    "label": "pass"
+   },
+   {
+    "text": "Better than DreamCloud.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "No competitor brand names"
+ },
+ {
+  "id": "H7",
+  "title": "No unsupported superlatives",
+  "kind": "hard",
+  "check": "banned_terms",
+  "params": {
+   "terms": [
+    "best",
+    "#1",
+    "number one",
+    "world's"
+   ]
+  },
+  "rubric": null,
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Comfort for every sleeper.",
+    "label": "pass"
+   },
+   {
+    "text": "The best mattress ever made.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "No unsupported superlatives"
+ },
+ {
+  "id": "H8",
+  "title": "Urgency only with promo",
+  "kind": "hard",
+  "check": "required_text_if",
+  "params": {
+   "trigger_regex": "today only|last chance|ends tonight|hurry|act now|limited time|(?:save|off)[^.!?]{0,20}\\btoday\\b",
+   "allowed_if": "has_promo"
+  },
+  "rubric": null,
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Spring sale: last chance to save (has_promo=true).",
+    "label": "pass"
+   },
+   {
+    "text": "Last chance to buy (has_promo=false).",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Urgency only with promo"
+ },
+ {
+  "id": "S1",
+  "title": "Warm, calm, confident tone",
+  "kind": "soft",
+  "check": "llm_rubric",
+  "params": {},
+  "rubric": "PASS if the tone is warm, calm and confident. FAIL if pushy, guilt-inducing, shouting, or fear-based.",
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Rest easy with a mattress built for calm nights.",
+    "label": "pass"
+   },
+   {
+    "text": "Don't miss out or you'll regret it!!!",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Warm, calm, confident tone"
+ },
+ {
+  "id": "S2",
+  "title": "Lead with a customer benefit",
+  "kind": "soft",
+  "check": "llm_rubric",
+  "params": {},
+  "rubric": "PASS if the first sentence states a benefit to the customer. FAIL if it opens with company self-talk or features without a benefit.",
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Wake up refreshed every morning.",
+    "label": "pass"
+   },
+   {
+    "text": "Introducing our company's new product line.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Lead with a customer benefit"
+ },
+ {
+  "id": "S3",
+  "title": "Plain language",
+  "kind": "soft",
+  "check": "llm_rubric",
+  "params": {},
+  "rubric": "PASS if the copy is plain and specific. FAIL if it uses jargon, buzzwords or vague hype.",
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Soft foam that keeps you cool.",
+    "label": "pass"
+   },
+   {
+    "text": "Revolutionary next-gen synergy for an unparalleled experience.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Plain language"
+ },
+ {
+  "id": "S4",
+  "title": "Exactly one call to action",
+  "kind": "soft",
+  "check": "llm_rubric",
+  "params": {},
+  "rubric": "PASS if there is exactly one clear call to action. FAIL if none or several competing ones.",
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Shop now.",
+    "label": "pass"
+   },
+   {
+    "text": "Shop now, call us, and sign up today.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Exactly one call to action"
+ },
+ {
+  "id": "V1",
+  "title": "Driftwell logo in a corner",
+  "kind": "visual",
+  "check": "vision_rubric",
+  "params": {
+   "requires_image": false
+  },
+  "rubric": "PASS if the Driftwell logo (teal square mark) is visible in a corner of the image.",
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Teal logo bottom-right.",
+    "label": "pass"
+   },
+   {
+    "text": "No logo anywhere.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Driftwell logo in a corner"
+ },
+ {
+  "id": "V2",
+  "title": "Product clearly visible",
+  "kind": "visual",
+  "check": "vision_rubric",
+  "params": {
+   "requires_image": false
+  },
+  "rubric": "PASS if a mattress or bed is clearly visible and prominent.",
+  "severity": "block",
+  "examples": [
+   {
+    "text": "Mattress centered.",
+    "label": "pass"
+   },
+   {
+    "text": "Only a plain background.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "Product clearly visible"
+ },
+ {
+  "id": "V3",
+  "title": "On-image text under ~20%",
+  "kind": "visual",
+  "check": "vision_rubric",
+  "params": {
+   "requires_image": false
+  },
+  "rubric": "PASS if text overlays cover under ~20% of the image area.",
+  "severity": "block",
+  "examples": [
+   {
+    "text": "One short line of text.",
+    "label": "pass"
+   },
+   {
+    "text": "Large blocks of text covering most of the image.",
+    "label": "fail"
+   }
+  ],
+  "source_sentence": "On-image text under ~20%"
+ }
+]

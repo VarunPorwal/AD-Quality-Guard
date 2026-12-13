@@ -1,0 +1,20 @@
+{
+  "name": "Ad review → Slack (example only)",
+  "nodes": [
+    {"name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 1, "position": [200, 300],
+     "parameters": {"path": "ad-review", "httpMethod": "POST"}},
+    {"name": "POST /reviews", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [440, 300],
+     "parameters": {"method": "POST", "url": "={{$env.AQG_API}}/reviews", "sendBody": true, "contentType": "multipart-form-data",
+       "bodyParameters": {"parameters": [
+         {"name": "headline", "value": "={{$json.body.headline}}"},
+         {"name": "primary_text", "value": "={{$json.body.primary_text}}"},
+         {"name": "cta", "value": "={{$json.body.cta}}"}]},
+       "sendHeaders": true, "headerParameters": {"parameters": [{"name": "Authorization", "value": "Bearer {{$env.AQG_TOKEN}}"}]}}},
+    {"name": "Slack", "type": "n8n-nodes-base.slack", "typeVersion": 2, "position": [680, 300],
+     "parameters": {"channel": "#creative-review", "text": "=Ad review {{$json.id}}: {{$json.verdict}} ({{$json.status}}) — open the Queue to approve."}}
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "POST /reviews", "type": "main", "index": 0}]]},
+    "POST /reviews": {"main": [[{"node": "Slack", "type": "main", "index": 0}]]}
+  }
+}

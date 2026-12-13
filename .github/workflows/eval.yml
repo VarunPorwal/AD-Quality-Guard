@@ -1,0 +1,17 @@
+name: nightly-live-eval
+on:
+  schedule: [{cron: "0 5 * * *"}]
+  workflow_dispatch:
+jobs:
+  live-eval:
+    runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: gemini
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      MODEL_FAST: ${{ vars.MODEL_FAST }}
+      MODEL_STRONG: ${{ vars.MODEL_STRONG }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: cd backend && uv venv --python 3.12 && uv pip install -p .venv/bin/python -e ".[dev]"
+      - run: cd backend && .venv/bin/python -m app.evals.cli

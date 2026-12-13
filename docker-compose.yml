@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: aqg, POSTGRES_PASSWORD: aqg, POSTGRES_DB: aqg}
+    ports: ["5432:5432"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U aqg"], interval: 3s, retries: 20}
+  backend:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment:
+      DATABASE_URL: postgresql://aqg:aqg@db:5432/aqg
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      MODEL_FAST: ${MODEL_FAST:-mock-fast}
+      MODEL_STRONG: ${MODEL_STRONG:-mock-strong}
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["8000:8000"]
+  frontend:
+    build: {context: frontend, args: {NEXT_PUBLIC_API_URL: "http://localhost:8000"}}
+    ports: ["3000:3000"]
+    depends_on: [backend]
