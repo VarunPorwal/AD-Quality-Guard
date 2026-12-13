@@ -156,11 +156,16 @@ def golden_images(ctx, golden):
     return out
 
 
-def run_eval(ctx, s: Session, version: int, actor="system", baseline=False) -> tuple[db.EvalRun, list[dict]]:
+def run_eval(ctx, s: Session, version: int, actor="system", baseline=False, replay=False) -> tuple[db.EvalRun, list[dict]]:
     rv = get_version(s, version); rules = version_rules(s, rv); claims = catalog(s); golden = golden_list(s)
-    items = run_golden(golden, rules, claims, golden_images(ctx, golden), ctx.router, ctx.settings)
+    router = ctx.router
+    if replay:  # serve recorded provider responses; anything not recorded fails closed
+        from app.llm.provider import CassetteProvider
+        from app.llm.router import LLMRouter
+        router = LLMRouter(CassetteProvider(None, ctx.settings.cassette_path, "replay"), ctx.settings)
+    items = run_golden(golden, rules, claims, golden_images(ctx, golden), router, ctx.settings)
     metrics, per_rule = compute_metrics(items, golden, rules)
-    metrics.update(rules_hash=rules_hash(rules), baseline=baseline_from_labels(golden), provider=ctx.settings.llm_provider)
+    metrics.update(rules_hash=rules_hash(rules), baseline=baseline_from_labels(golden), provider=ctx.settings.llm_provider, replayed=replay)
     run = db.EvalRun(rulebook_version_id=rv.id, prompt_version=prompt_version(), is_baseline=baseline,
                      models={"fast": ctx.settings.model_fast, "strong": ctx.settings.model_strong}, metrics=metrics, per_rule=per_rule)
     s.add(run); s.flush()

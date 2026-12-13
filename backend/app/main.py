@@ -191,11 +191,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     class EvalReq(BaseModel):
         rulebook_version: int | None = None
         baseline: bool = False
+        replay: bool = False
 
     @app.post("/evals/run")
     def evals_run(r: EvalReq, s: Session = Depends(session), role=Depends(auth.require(*auth.LEAD))):
         v = r.rulebook_version or svc.active_version(s).version
-        run, _ = svc.run_eval(ctx(), s, v, role, r.baseline)
+        run, _ = svc.run_eval(ctx(), s, v, role, r.baseline, r.replay)
         return {"eval_run_id": run.id}
 
     def eval_view(s, run, full=True):
