@@ -1,5 +1,7 @@
 # Ad Quality Guard
 
+**Live:** UI https://ad-quality-guard.vercel.app · API https://aqg-api.onrender.com · DB Neon Postgres
+
 A rule-enforcing ad review system the creative team can run themselves. Fictional brand: **Driftwell Sleep**.
 
 > **The agent can't be trusted to follow the rules, so it doesn't have to be:** code enforces hard rules, the judge is measured against people, and a person approves.

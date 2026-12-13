@@ -8,7 +8,7 @@ export default function Workflow() {
   const info = sel ? NODE_INFO[sel] : null;
   return (
     <>
-      <PageHeader eyebrow="Workflow" title="How every ad is reviewed" sub="The exact graph that runs in production. Click a step to see what it does. Drag to rearrange, scroll to zoom." />
+      <PageHeader eyebrow="Workflow" title="How every ad is *reviewed*" sub="The exact graph that runs in production. Click a step to see what it does. Drag to rearrange, scroll to zoom." />
       <div className="grid xl:grid-cols-[1fr_320px] gap-4">
         <PipelineGraph height={520} selectable onSelect={setSel} steps={[]} />
         <aside className="card">

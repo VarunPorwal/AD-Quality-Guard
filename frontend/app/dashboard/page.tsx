@@ -9,7 +9,7 @@ export default function Dashboard() {
   const [d, setD] = useState<any>(null); const [err, setErr] = useState("");
   const load = () => api("/metrics/dashboard").then(setD).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
-  if (!d) return <><PageHeader eyebrow="Impact" title="Is it working?" /><Err e={err} /><div className="skeleton h-40" /></>;
+  if (!d) return <><PageHeader eyebrow="Impact" title="Is it _working?_" /><Err e={err} /><div className="skeleton h-40" /></>;
   const tiles: [string, string, string][] = [
     ["First-pass rate", pct(d.first_pass_rate), `Ads passing on attempt 0. Baseline from human labels: ${pct(d.baseline.first_pass_rate)}`],
     ["Revision rounds", d.avg_revision_rounds?.toFixed(2) ?? "–", `Per approved ad. Baseline: ${d.baseline.avg_revision_rounds.toFixed(2)}`],
@@ -23,7 +23,7 @@ export default function Dashboard() {
   const s = d.decision_rule.state;
   return (
     <>
-      <PageHeader eyebrow="Impact" title="Is it working?" sub="Measured against the baseline derived from your human labels." />
+      <PageHeader eyebrow="Impact" title="Is it _working?_" sub="Measured against the baseline derived from your human labels." />
       <Err e={err} />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{tiles.map(([k, v, t]) => <Stat key={k} label={k} value={v} hint={t} />)}</div>
       <div className="grid lg:grid-cols-2 gap-6 mt-6">

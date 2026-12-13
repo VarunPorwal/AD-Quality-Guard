@@ -22,7 +22,7 @@ export default function Rulebook() {
   });
   return (
     <>
-      <PageHeader eyebrow="Rulebook" title="The rules, in plain sight" sub="Every change is a draft first. Test it on the golden set, see exactly which ads flip, then publish. Rollback is one click." />
+      <PageHeader eyebrow="Rulebook" title="The rules, in _plain sight_" sub="Every change is a draft first. Test it on the golden set, see exactly which ads flip, then publish. Rollback is one click." />
       <div className="grid lg:grid-cols-[240px_1fr] gap-8 items-start">
         <aside className="space-y-2 lg:sticky lg:top-8">
           <div className="label">Versions</div>

@@ -8,11 +8,7 @@ const ROLES: [string, string][] = [["creative_lead", "Creative lead"], ["reviewe
 
 function Mark() {
   return (
-    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden>
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F1D78F" /><stop offset="1" stopColor="#C79344" /></linearGradient></defs>
-      <rect width="32" height="32" rx="8" fill="url(#g)" />
-      <circle cx="12.5" cy="17" r="5.5" fill="#1B1F36" /><circle cx="19.5" cy="15" r="6.5" fill="#fff" /><circle cx="22" cy="19" r="4" fill="#1B1F36" />
-    </svg>
+    <span className="w-[38px] h-[38px] rounded-full border border-white/70 grid place-items-center font-mono text-[11px] tracking-wider">AQ</span>
   );
 }
 
@@ -22,23 +18,23 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => setRole(localStorage.getItem("role") || "creative_lead"), []);
   return (
     <div className="min-h-screen overflow-x-hidden">
-      <header className="bg-[#1B1F36] text-white sticky top-0 z-30 border-b border-white/10">
+      <header className="bg-[#060708] text-white sticky top-0 z-30 border-b border-white/10">
         <div className="max-w-[1480px] mx-auto px-6 h-[60px] flex items-center gap-8">
           <Link href="/" className="flex items-center gap-3 shrink-0">
             <Mark />
-            <div className="leading-none"><div className="font-extrabold text-[16px] tracking-tight">Driftwell</div><div className="text-[9.5px] tracking-[.22em] uppercase text-white/50 mt-1">Ad Quality Guard</div></div>
+            <div className="leading-none"><div className="font-display font-bold text-[16px] tracking-[-0.03em] uppercase">Driftwell</div><div className="font-mono text-[9.5px] tracking-[.2em] uppercase text-white/45 mt-1">Ad Quality Guard</div></div>
           </Link>
-          <nav className="flex gap-0.5 text-[13px] font-semibold overflow-x-auto h-full items-stretch">
-            {NAV.map(([h, l]) => {
+          <nav className="flex gap-1 font-mono text-[11.5px] uppercase tracking-[.08em] overflow-x-auto h-full items-stretch">
+            {NAV.map(([h, l], i) => {
               const on = h === "/overview" ? path === "/" || path.startsWith(h) : path.startsWith(h);
-              return <Link key={h} href={h === "/overview" ? "/" : h} className={`px-3.5 flex items-center relative transition ${on ? "text-white" : "text-white/55 hover:text-white"}`}>{l}{on && <i className="absolute left-3 right-3 bottom-0 h-[3px] rounded-t bg-gold" />}</Link>;
+              return <Link key={h} href={h === "/overview" ? "/" : h} className={`px-3.5 flex items-center relative transition ${on ? "text-white" : "text-white/60 hover:text-white"}`}><span className="text-white/35 mr-1.5">{String(i + 1).padStart(2, "0")}</span>{l}{on && <i className="absolute left-3 right-3 bottom-0 h-[2px] bg-gold" />}</Link>;
             })}
           </nav>
           <div className="ml-auto hidden md:flex items-center gap-3">
             <span className="hidden lg:flex items-center gap-1.5 text-[11.5px] text-white/60"><i className="w-1.5 h-1.5 rounded-full bg-[#3DD9A0] shadow-[0_0_8px_#3DD9A0]" />Live</span>
-            <select className="bg-[#2A2F55] text-white text-[12.5px] rounded-md px-2.5 py-1.5 border border-white/15 focus:outline-none hover:bg-[#333968] [color-scheme:dark]" value={role}
+            <select className="bg-[#14181B] text-white text-[12.5px] rounded-md px-2.5 py-1.5 border border-white/15 focus:outline-none hover:bg-[#1D2226] [color-scheme:dark]" value={role}
               onChange={(e) => { localStorage.setItem("role", e.target.value); location.reload(); }}>
-              {ROLES.map(([r, l]) => <option key={r} value={r} className="bg-[#2A2F55] text-white">{l}</option>)}
+              {ROLES.map(([r, l]) => <option key={r} value={r} className="bg-[#14181B] text-white">{l}</option>)}
             </select>
           </div>
         </div>
@@ -49,22 +45,29 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /** Full-bleed navy band that opens every page. Children (e.g. KPI tiles) sit inside the band. */
+/** *word* renders teal, _word_ renders italic serif (matches the portfolio typography). */
+function accent(t: string) {
+  return t.split(/(\*[^*]+\*|_[^_]+_)/).map((p, i) =>
+    p.startsWith("*") ? <span key={i} className="text-gold">{p.slice(1, -1)}</span>
+    : p.startsWith("_") ? <em key={i} className="font-serif font-normal italic tracking-[-0.01em] text-gold pr-1">{p.slice(1, -1)}</em> : <span key={i}>{p}</span>);
+}
+
 export function PageHeader({ eyebrow, title, sub, action, children }: { eyebrow: string; title: string; sub?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <>
-      <section className="relative bg-[#1B1F36] text-white overflow-hidden w-screen left-1/2 -translate-x-1/2 mb-8">
-        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(900px 340px at 88% -20%, rgba(224,190,112,.22), transparent 60%), radial-gradient(700px 300px at 0% 120%, rgba(110,140,200,.14), transparent 60%)" }} />
+      <section className="relative bg-[#060708] text-white overflow-hidden w-screen left-1/2 -translate-x-1/2 mb-8">
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(800px 320px at 90% -30%, rgba(25,211,163,.16), transparent 60%)" }} />
         <div className="absolute inset-0 pointer-events-none opacity-[.35]" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
-        <div className="relative max-w-[1480px] mx-auto px-6 pt-10 pb-16">
+        <div className="relative max-w-[1480px] mx-auto px-6 pt-14 pb-14">
           <div className="flex items-end justify-between gap-6 flex-wrap">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[.2em] text-gold mb-3">{eyebrow}</div>
-              <h1 className="text-[40px] leading-[1.05] text-white">{title}</h1>
-              {sub && <p className="text-white/65 mt-3 max-w-2xl text-[15px]">{sub}</p>}
+              <div className="font-mono text-[11.5px] uppercase tracking-[.18em] text-white/55 mb-5"><span className="text-gold">(</span>{eyebrow}<span className="text-gold">)</span></div>
+              <h1 className="text-[56px] leading-[0.98] text-white font-semibold tracking-[-0.045em] max-w-4xl">{accent(title)}</h1>
+              {sub && <p className="text-white/60 mt-5 max-w-2xl text-[16px] leading-relaxed">{sub}</p>}
             </div>
             {action}
           </div>
-          {children && <div className="mt-8">{children}</div>}
+          {children && <div className="mt-12 border-t border-white/12">{children}</div>}
         </div>
       </section>
     </>
@@ -112,20 +115,20 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   );
 }
 
-/** Glass KPI tile for use inside the navy band. */
-export function Kpi({ label, value, hint, tone, ring }: { label: string; value: React.ReactNode; hint?: string; tone?: "good" | "bad"; ring?: number | null }) {
-  const c = tone === "bad" ? "#FF8A80" : tone === "good" ? "#6FE3B4" : "#FFFFFF";
+/** KPI cell for the black band: hairline-divided like a spec sheet. */
+export function Kpi({ label, value, hint, tone, ring, index }: { label: string; value: React.ReactNode; hint?: string; tone?: "good" | "bad"; ring?: number | null; index?: string }) {
+  const c = tone === "bad" ? "#FF7A6E" : tone === "good" ? "#19D3A3" : "#FFFFFF";
   return (
-    <div className="rounded-xl border border-white/12 bg-white/[.06] backdrop-blur px-5 py-4 flex items-center justify-between gap-4">
+    <div className="px-6 py-6 border-white/12 [&:not(:first-child)]:lg:border-l flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <div className="text-[10.5px] font-bold uppercase tracking-[.14em] text-white/55">{label}</div>
-        <div className="font-extrabold text-[38px] leading-[1.05] tracking-tight mt-1.5" style={{ color: c, textShadow: tone ? `0 0 24px ${c}55` : undefined }}>{value}</div>
-        {hint && <div className="text-[12px] text-white/50 mt-1">{hint}</div>}
+        <div className="font-mono text-[10.5px] uppercase tracking-[.16em] text-white/45">{index && <span className="text-gold mr-2">{index}</span>}{label}</div>
+        <div className="font-display font-semibold text-[52px] leading-[1] tracking-[-0.045em] mt-4" style={{ color: c }}>{value}</div>
+        {hint && <div className="text-[12.5px] text-white/45 mt-3">{hint}</div>}
       </div>
       {ring != null && (
-        <svg width="54" height="54" viewBox="0 0 54 54" className="shrink-0">
-          <circle cx="27" cy="27" r="22" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="6" />
-          <circle cx="27" cy="27" r="22" fill="none" stroke="#E0BE70" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${ring * 138.2} 138.2`} transform="rotate(-90 27 27)" />
+        <svg width="46" height="46" viewBox="0 0 54 54" className="shrink-0 mt-1">
+          <circle cx="27" cy="27" r="22" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="4" />
+          <circle cx="27" cy="27" r="22" fill="none" stroke="#19D3A3" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${ring * 138.2} 138.2`} transform="rotate(-90 27 27)" />
         </svg>
       )}
     </div>

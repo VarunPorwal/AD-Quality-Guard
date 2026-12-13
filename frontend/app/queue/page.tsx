@@ -15,7 +15,7 @@ export default function Queue() {
   };
   return (
     <>
-      <PageHeader eyebrow="Queue" title="Waiting on a person" sub="Nothing is auto-approved. Ads that did not pass every hard rule in code can only be rejected." />
+      <PageHeader eyebrow="Queue" title="Waiting on a *person*" sub="Nothing is auto-approved. Ads that did not pass every hard rule in code can only be rejected." />
       <Err e={err} />
       {items === null ? <div className="skeleton h-40" /> : items.length === 0 ? <Empty title="You're all caught up" sub="Reviews that pass, or that the system could not decide, land here." /> :
         <div className="space-y-8">{items.map((r) => {

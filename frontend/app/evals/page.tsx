@@ -19,7 +19,7 @@ export default function Evals() {
   const m = run?.metrics;
   return (
     <>
-      <PageHeader eyebrow="Evals" title="How often the judge agrees with people" sub="Every number is measured against human labels. The judge is never graded on its own answers."
+      <PageHeader eyebrow="Evals" title="How often the judge agrees with *people*" sub="Every number is measured against human labels. The judge is never graded on its own answers."
         action={<button className="btn-accent" disabled={busy} onClick={go}>{busy ? "Running 50 ads…" : "Run evaluation"}</button>} />
       <Err e={err} />
       {runs === null ? <div className="skeleton h-48" /> : !m ? <Empty title="No evaluation yet" sub="Run the golden set to see per-rule accuracy." /> : <div className="space-y-6">
@@ -40,7 +40,7 @@ export default function Evals() {
               <div key={i} className="border-t border-sand-200 py-2.5 text-[13px]"><span className="font-mono text-[12px] mr-2">{d.ad_id} · {d.rule_id}</span>expected <Chip v={d.expected} /> got <Chip v={d.predicted} />
                 <div className="text-ink-mute mt-1">{d.reason} {d.evidence && <mark className="bg-[#FFE9A8] rounded px-1">{d.evidence}</mark>}</div></div>))}</div>
           <div className="card"><h3 className="text-[18px] mb-4">Run history</h3>
-            <div className="flex items-end gap-1.5 h-28">{[...runs].reverse().map((r) => <div key={r.id} title={`${pct(r.metrics.verdict_agreement)} · rulebook v${r.rulebook_version}`} className="flex-1 max-w-6 bg-mist-300 hover:bg-[#E0BE70] rounded-t-md" style={{ height: `${Math.max(4, r.metrics.verdict_agreement * 100)}%` }} />)}</div>
+            <div className="flex items-end gap-1.5 h-28">{[...runs].reverse().map((r) => <div key={r.id} title={`${pct(r.metrics.verdict_agreement)} · rulebook v${r.rulebook_version}`} className="flex-1 max-w-6 bg-mist-300 hover:bg-[#19D3A3] rounded-t-md" style={{ height: `${Math.max(4, r.metrics.verdict_agreement * 100)}%` }} />)}</div>
             <p className="text-[12px] text-ink-mute mt-2">Agreement per run, oldest to newest · prompts {run.prompt_version}</p></div>
         </div>
       </div>}

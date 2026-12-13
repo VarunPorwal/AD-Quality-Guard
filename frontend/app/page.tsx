@@ -12,7 +12,7 @@ const KIND_LABEL: Record<string, string> = { hard: "Hard · code", soft: "Soft �
 function heat(a: number | null) {
   if (a == null) return { bg: "bg-sand-100", bar: "#CFCBC2", txt: "text-ink-mute" };
   if (a >= 0.95) return { bg: "bg-[#EAF6F0]", bar: "#17704F", txt: "text-ok" };
-  if (a >= 0.85) return { bg: "bg-[#FBF3DF]", bar: "#C79344", txt: "text-warn" };
+  if (a >= 0.85) return { bg: "bg-[#FBF3DF]", bar: "#0E8F6E", txt: "text-warn" };
   return { bg: "bg-[#FBE9E7]", bar: "#A82E27", txt: "text-bad" };
 }
 
@@ -37,14 +37,14 @@ export default function Overview() {
   const max = Math.max(1, ...rules.map((r) => r.fails));
   return (
     <>
-      <PageHeader eyebrow="Overview" title="Ad quality, measured."
+      <PageHeader eyebrow="Overview" title="Ad quality, *measured*."
         sub="Hard rules are enforced in code. A model judges tone and visuals. A person approves. Every number below is checked against human labels."
         action={<Link href="/review" className="btn-accent !px-5 !py-2.5">Review an ad <ArrowRight size={15} /></Link>}>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <Kpi label="Hard-rule false passes" value={m ? m.hard_false_passes : "–"} hint="Latest eval · must stay at 0" tone={m ? (m.hard_false_passes ? "bad" : "good") : undefined} />
-          <Kpi label="Judge agreement" value={pct(m?.verdict_agreement)} hint={m ? `κ ${m.kappa.toFixed(2)} · ${m.n_ads} labelled ads` : "No evaluation yet"} ring={m?.verdict_agreement ?? null} />
-          <Kpi label="First-pass rate" value={pct(d?.first_pass_rate)} hint={d ? `Baseline ${pct(d.baseline.first_pass_rate)} from human labels` : ""} />
-          <Kpi label="Cost per ad" value={m ? `$${m.cost_per_ad_usd.toFixed(4)}` : "–"} hint={m ? `p95 ${(m.latency_p95_ms / 1000).toFixed(1)}s · ${pct(m.escalation_rate_strong)} use the strong model` : ""} />
+        <div className="grid grid-cols-2 lg:grid-cols-4">
+          <Kpi index="01" label="Hard-rule false passes" value={m ? m.hard_false_passes : "–"} hint="Latest eval · must stay at 0" tone={m ? (m.hard_false_passes ? "bad" : "good") : undefined} />
+          <Kpi index="02" label="Judge agreement" value={pct(m?.verdict_agreement)} hint={m ? `κ ${m.kappa.toFixed(2)} · ${m.n_ads} labelled ads` : "No evaluation yet"} ring={m?.verdict_agreement ?? null} />
+          <Kpi index="03" label="First-pass rate" value={pct(d?.first_pass_rate)} hint={d ? `Baseline ${pct(d.baseline.first_pass_rate)} from human labels` : ""} />
+          <Kpi index="04" label="Cost per ad" value={m ? `$${m.cost_per_ad_usd.toFixed(4)}` : "–"} hint={m ? `p95 ${(m.latency_p95_ms / 1000).toFixed(1)}s · ${pct(m.escalation_rate_strong)} use the strong model` : ""} />
         </div>
       </PageHeader>
       <Err e={err} />
@@ -53,7 +53,7 @@ export default function Overview() {
         <div className="flex items-end justify-between mb-4 flex-wrap gap-2">
           <div><h3 className="text-[18px]">Judge accuracy by rule</h3><p className="text-ink-mute text-[13px]">Agreement with human labels, per rule, from the latest evaluation.</p></div>
           <div className="flex items-center gap-4 text-[12px] text-ink-soft">
-            {[["#17704F", "95%+"], ["#C79344", "85–94%"], ["#A82E27", "below 85%"]].map(([c, l]) => <span key={l} className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm" style={{ background: c }} />{l}</span>)}
+            {[["#17704F", "95%+"], ["#0E8F6E", "85–94%"], ["#A82E27", "below 85%"]].map(([c, l]) => <span key={l} className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm" style={{ background: c }} />{l}</span>)}
           </div>
         </div>
         {per.length === 0 ? <p className="text-ink-mute">Run an evaluation to see accuracy per rule.</p> : (
@@ -106,7 +106,7 @@ export default function Overview() {
                 {rules.map((r) => (
                   <li key={r.rule} className="flex items-center gap-3">
                     <span className="font-mono text-[12px] font-bold w-7">{r.rule}</span>
-                    <span className="flex-1 h-2 rounded-full bg-sand-200 overflow-hidden"><i className="block h-full rounded-full bg-gradient-to-r from-[#2B2F44] to-[#5B6BC0]" style={{ width: `${(r.fails / max) * 100}%` }} /></span>
+                    <span className="flex-1 h-2 rounded-full bg-sand-200 overflow-hidden"><i className="block h-full rounded-full bg-gradient-to-r from-[#0A0B0C] to-[#19B88F]" style={{ width: `${(r.fails / max) * 100}%` }} /></span>
                     <span className="tabular-nums text-[12.5px] font-semibold w-6 text-right">{r.fails}</span>
                   </li>
                 ))}

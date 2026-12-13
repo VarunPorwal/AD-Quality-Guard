@@ -3,17 +3,18 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        sand: { 50: "#FFFFFF", 100: "#F4F2EE", 200: "#E4E1DA", 300: "#CFCBC2" },
-        ink: { DEFAULT: "#1F2337", soft: "#454A63", mute: "#757A8E", nav: "#2B2F44" },
-        cloud: { 50: "#FBF4E3", 100: "#F4E6BF", 500: "#C79344", 600: "#B07F32", 700: "#8A6B2F" },
-        mist: { 100: "#E4ECF2", 300: "#B8CBD8", 700: "#3E5A70" },
-        gold: "#E0BE70",
-        ok: { DEFAULT: "#17704F", bg: "#E1F1E9" },
+        sand: { 50: "#FFFFFF", 100: "#F5F5F3", 200: "#E8E8E4", 300: "#D4D4CE" },
+        ink: { DEFAULT: "#0A0B0C", soft: "#3D4147", mute: "#6E737A", nav: "#060708" },
+        cloud: { 50: "#E6F7F1", 100: "#C5EEDF", 500: "#19B88F", 600: "#129674", 700: "#0E7A5F" },
+        mist: { 100: "#EDEEEC", 300: "#C9CCC8", 700: "#43484D" },
+        gold: "#19D3A3",
+        ok: { DEFAULT: "#0E8F6E", bg: "#DDF3EA" },
         bad: { DEFAULT: "#A82E27", bg: "#F9E6E4" },
         warn: { DEFAULT: "#85590D", bg: "#F8EDD3" },
       },
       fontFamily: {
-        display: ['"Inter Variable"', "Inter", "system-ui", "sans-serif"],
+        display: ['"Inter Tight Variable"', '"Inter Variable"', "system-ui", "sans-serif"],
+        serif: ['"Instrument Serif"', "Georgia", "serif"],
         sans: ['"Inter Variable"', "Inter", "system-ui", "-apple-system", '"Segoe UI"', "sans-serif"],
         mono: ['"JetBrains Mono Variable"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
