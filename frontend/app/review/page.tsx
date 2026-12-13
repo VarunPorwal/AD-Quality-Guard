@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "@/lib/api";
 import { Empty, Err, PageHeader } from "@/components/Shell";
 import ReviewCard from "@/components/ReviewCard";
+import PipelineGraph, { stepsFromReview } from "@/components/PipelineGraph";
 
 export default function Review() {
   const [f, setF] = useState({ headline: "", primary_text: "", cta: "Shop now", has_promo: false });
@@ -21,8 +22,13 @@ export default function Review() {
   return (
     <>
       <PageHeader eyebrow="Review" title="Check an ad before it ships" sub="Hard rules are enforced in code. A model judges tone and visuals. A person always approves." />
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-2"><div className="label !mb-0">Live pipeline</div>
+          <span className="text-[12px] text-ink-mute">{busy ? "Running now" : res ? "Replay of this review's actual trace" : "Waiting for an ad"}</span></div>
+        <PipelineGraph height={400} running={busy} steps={res ? stepsFromReview(res) : []} />
+      </div>
       <div className="grid xl:grid-cols-[380px_1fr] gap-6 items-start">
-        <div className="card space-y-4 xl:sticky xl:top-8">
+        <div className="card space-y-4">
           <div><div className="flex justify-between"><label className="label">Headline</label>{n(f.headline, 40)}</div><input className="input" value={f.headline} onChange={set("headline")} placeholder="Sleep cooler, wake brighter" /></div>
           <div><div className="flex justify-between"><label className="label">Primary text</label>{n(f.primary_text, 125)}</div><textarea className="input" rows={4} value={f.primary_text} onChange={set("primary_text")} placeholder="Breathable foams that keep you comfortable all night." /></div>
           <div><div className="flex justify-between"><label className="label">Call to action</label>{n(f.cta, 20)}</div><input className="input" value={f.cta} onChange={set("cta")} /></div>

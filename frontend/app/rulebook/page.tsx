@@ -29,7 +29,7 @@ export default function Rulebook() {
           {versions.map((v) => (
             <button key={v.version} onClick={() => { setDiff(null); refresh(v.version); }}
               className={`w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${cur?.version === v.version ? "bg-white border-cloud-500 shadow-soft" : "bg-sand-50 border-sand-200 hover:bg-white"}`}>
-              <span className="font-display text-[16px]">v{v.version}</span><Chip v={v.status}>{v.status.toLowerCase()}</Chip>
+              <span className="font-extrabold text-[16px]">v{v.version}</span><Chip v={v.status}>{v.status.toLowerCase()}</Chip>
             </button>))}
           <details className="card-flat mt-4"><summary className="cursor-pointer text-[13px] font-medium">Compile from rules text</summary>
             <textarea className="input mt-3" rows={7} placeholder={"H1. No medical claims…\nS1. Tone is warm and calm…"} value={src} onChange={(e) => setSrc(e.target.value)} />

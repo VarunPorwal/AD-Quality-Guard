@@ -3,20 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const NAV: [string, string, string][] = [
-  ["/review", "Review", "M4 6h16M4 12h10M4 18h7"],
-  ["/queue", "Queue", "M5 7h14M5 12h14M5 17h9"],
-  ["/rulebook", "Rulebook", "M6 4h11a1 1 0 0 1 1 1v14l-3-2-3 2-3-2-3 2V5a1 1 0 0 1 1-1z"],
-  ["/evals", "Evals", "M5 19V9m7 10V5m7 14v-7"],
-  ["/dashboard", "Impact", "M4 16l5-5 4 4 7-8"],
-];
+const NAV: [string, string][] = [["/overview", "Overview"], ["/review", "Review"], ["/workflow", "Workflow"], ["/queue", "Queue"], ["/rulebook", "Rulebook"], ["/evals", "Evals"], ["/dashboard", "Impact"]];
 const ROLES: [string, string][] = [["creative_lead", "Lead"], ["reviewer", "Reviewer"], ["viewer", "Viewer"]];
 
 function Mark() {
   return (
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="10" fill="#2B2F44" />
-      <circle cx="12.5" cy="17" r="5.5" fill="#B8CBD8" /><circle cx="19.5" cy="15" r="6.5" fill="#fff" /><circle cx="22" cy="19" r="4" fill="#E0BE70" />
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden>
+      <rect width="32" height="32" rx="7" fill="#E0BE70" />
+      <circle cx="12.5" cy="17" r="5.5" fill="#2B2F44" /><circle cx="19.5" cy="15" r="6.5" fill="#fff" /><circle cx="22" cy="19" r="4" fill="#2B2F44" />
     </svg>
   );
 }
@@ -25,34 +19,29 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [role, setRole] = useState("creative_lead");
   useEffect(() => setRole(localStorage.getItem("role") || "creative_lead"), []);
-  const pick = (r: string) => { localStorage.setItem("role", r); location.reload(); };
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[248px_1fr]">
-      <aside className="md:sticky md:top-0 md:h-screen flex md:flex-col gap-4 md:gap-0 items-center md:items-stretch justify-between md:justify-start px-5 py-4 md:py-7 border-b md:border-b-0 md:border-r border-sand-200 bg-sand-50">
-        <div className="flex items-center gap-3 md:mb-10">
-          <Mark />
-          <div className="leading-tight"><div className="font-display text-[17px]">Driftwell</div><div className="text-[11px] tracking-[.12em] uppercase text-ink-mute">Ad Quality Guard</div></div>
-        </div>
-        <nav className="flex md:flex-col gap-1 text-[14px]">
-          {NAV.map(([h, l, d]) => {
-            const on = path.startsWith(h);
-            return (
-              <Link key={h} href={h} className={`flex items-center gap-3 rounded-xl px-3 py-2 transition ${on ? "bg-white shadow-soft text-ink font-medium" : "text-ink-soft hover:bg-white/70"}`}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={on ? "#B07F32" : "currentColor"} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-                <span className="hidden sm:inline">{l}</span>
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="hidden md:block mt-auto">
-          <div className="label">Signed in as</div>
-          <div className="grid grid-cols-3 bg-sand-200/70 rounded-full p-1 text-[12px]">
-            {ROLES.map(([r, l]) => <button key={r} onClick={() => pick(r)} className={`rounded-full py-1.5 transition ${role === r ? "bg-white shadow-soft font-medium" : "text-ink-mute hover:text-ink"}`}>{l}</button>)}
+    <div className="min-h-screen">
+      <header className="bg-ink-nav text-white sticky top-0 z-30 border-b-[3px] border-gold">
+        <div className="max-w-[1480px] mx-auto px-6 h-16 flex items-center gap-8">
+          <Link href="/" className="flex items-center gap-3 shrink-0">
+            <Mark />
+            <div className="leading-none"><div className="font-extrabold text-[17px] tracking-tight">Driftwell</div><div className="text-[10px] tracking-[.2em] uppercase text-white/60 mt-1">Ad Quality Guard</div></div>
+          </Link>
+          <nav className="flex gap-1 text-[13.5px] font-semibold overflow-x-auto">
+            {NAV.map(([h, l]) => (
+              <Link key={h} href={h === "/overview" ? "/" : h} className={`px-3.5 py-2 rounded-md transition ${(h === "/overview" ? path === "/" || path.startsWith(h) : path.startsWith(h)) ? "bg-white/12 text-white shadow-[inset_0_-2px_0_#E0BE70]" : "text-white/65 hover:text-white hover:bg-white/8"}`}>{l}</Link>
+            ))}
+          </nav>
+          <div className="ml-auto hidden md:flex items-center gap-2 text-[11px] uppercase tracking-[.12em] text-white/50">
+            Role
+            <select className="bg-white/10 text-white text-[12.5px] normal-case tracking-normal rounded-md px-2 py-1.5 border border-white/15 focus:outline-none" value={role}
+              onChange={(e) => { localStorage.setItem("role", e.target.value); location.reload(); }}>
+              {ROLES.map(([r, l]) => <option key={r} value={r} className="text-ink">{l}</option>)}
+            </select>
           </div>
-          <p className="text-[11px] text-ink-mute mt-3 leading-snug">Model proposes, code decides, a person approves.</p>
         </div>
-      </aside>
-      <main className="px-5 md:px-12 py-8 md:py-12 max-w-[1180px] w-full">{children}</main>
+      </header>
+      <main className="max-w-[1480px] mx-auto px-6 py-10">{children}</main>
     </div>
   );
 }
@@ -60,7 +49,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 export function PageHeader({ eyebrow, title, sub, action }: { eyebrow: string; title: string; sub?: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-end justify-between gap-6 mb-8">
-      <div><div className="eyebrow mb-2">{eyebrow}</div><h1 className="text-[34px] leading-[1.1]">{title}</h1>{sub && <p className="text-ink-soft mt-2 max-w-xl">{sub}</p>}</div>
+      <div><div className="text-[11px] font-bold uppercase tracking-[.16em] text-cloud-700 mb-2">{eyebrow}</div><h1 className="text-[36px] leading-[1.08]">{title}</h1>{sub && <p className="text-ink-soft mt-2 max-w-xl">{sub}</p>}</div>
       {action}
     </div>
   );
@@ -86,7 +75,7 @@ export function Err({ e }: { e: string }) {
 }
 
 export function Empty({ title, sub }: { title: string; sub?: string }) {
-  return <div className="card-flat text-center py-12"><div className="font-display text-lg">{title}</div>{sub && <p className="text-ink-mute mt-1 max-w-sm mx-auto">{sub}</p>}</div>;
+  return <div className="card-flat text-center py-12"><div className="font-extrabold text-lg">{title}</div>{sub && <p className="text-ink-mute mt-1 max-w-sm mx-auto">{sub}</p>}</div>;
 }
 
 export function Highlight({ text, evidence }: { text: string; evidence: (string | null)[] }) {
@@ -100,7 +89,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className={`card !p-4 ${tone === "bad" ? "!border-bad/40" : ""}`} title={hint}>
       <div className="label !mb-2">{label}</div>
-      <div className={`font-display text-[30px] leading-none ${tone === "bad" ? "text-bad" : tone === "good" ? "text-ok" : ""}`}>{value}</div>
+      <div className={`font-extrabold text-[30px] tracking-tight leading-none ${tone === "bad" ? "text-bad" : tone === "good" ? "text-ok" : ""}`}>{value}</div>
       {hint && <div className="text-[11.5px] text-ink-mute mt-2 leading-snug">{hint}</div>}
     </div>
   );

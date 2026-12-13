@@ -234,6 +234,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         rep = s.scalar(select(db.WeeklyReport).order_by(db.WeeklyReport.id.desc()))
         return {**svc.dashboard(s), "weekly_report": {"summary": rep.summary, "created_at": rep.created_at} if rep else None}
 
+    @app.get("/metrics/rules")
+    def metrics_rules(s: Session = Depends(session), _=Depends(auth.require(*auth.ANY))):
+        rows = s.execute(select(db.RuleResultRow.rule_key, func.count()).where(db.RuleResultRow.verdict == "fail")
+                         .group_by(db.RuleResultRow.rule_key).order_by(func.count().desc())).all()
+        return [{"rule": r, "fails": n} for r, n in rows]
+
     @app.post("/reports/weekly")
     def weekly(s: Session = Depends(session), _=Depends(auth.require(*auth.LEAD))):
         r = svc.weekly_report(ctx(), s); return {"summary": r.summary, "stats": r.stats}

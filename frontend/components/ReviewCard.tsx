@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Chip, Highlight } from "./Shell";
 
 const STEPS: [string, string][] = [["deterministic_checks", "Code checks"], ["text_judge_fast", "Tone judge"], ["vision_judge", "Vision"], ["aggregate", "Verdict"], ["rewrite", "Rewrite"]];
@@ -6,7 +7,9 @@ const SRC: Record<string, string> = { code: "Code", fast: "Fast model", strong: 
 
 export default function ReviewCard({ r }: { r: any }) {
   const last = r.results.filter((x: any) => x.attempt === r.attempts);
-  const ad = r.detail?.final_ad ?? r.ad;
+  const [showOrig, setShowOrig] = useState(false);
+  const hasRewrite = r.rewrites.length > 0;
+  const ad = hasRewrite && showOrig ? r.rewrites[0].before : (r.detail?.final_ad ?? r.ad);
   const trace: string[] = r.detail?.trace ?? [];
   const ev = last.map((x: any) => x.evidence);
   const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -31,11 +34,12 @@ export default function ReviewCard({ r }: { r: any }) {
       {(r.detail?.errors?.length ?? 0) > 0 && <div className="px-6 py-3 bg-bad-bg text-bad text-[13px]">Failed closed, routed to a person: {r.detail.errors.join("; ")}</div>}
       <div className="grid md:grid-cols-[1fr_1.1fr]">
         <div className="p-6 md:border-r border-sand-200 bg-sand-50">
-          <div className="label">Ad as reviewed</div>
+          <div className="flex items-center justify-between mb-1.5"><div className="label !mb-0">{hasRewrite ? (showOrig ? "Submitted copy" : "Final copy after rewrite") : "Ad as reviewed"}</div>
+            {hasRewrite && <button onClick={() => setShowOrig(!showOrig)} className="text-[12px] font-semibold text-cloud-700 underline underline-offset-2">{showOrig ? "Show final" : "Show original"}</button>}</div>
           <div className="bg-white rounded-2xl border border-sand-200 shadow-soft overflow-hidden">
             {r.has_image && <img src={`${api}/reviews/${r.id}/image`} alt="Ad creative" className="w-full border-b border-sand-200" />}
             <div className="p-4 space-y-1.5">
-              <div className="font-display text-[18px] leading-snug"><Highlight text={ad.headline} evidence={ev} /></div>
+              <div className="font-extrabold text-[18px] leading-snug"><Highlight text={ad.headline} evidence={ev} /></div>
               <p className="text-ink-soft"><Highlight text={ad.primary_text} evidence={ev} /></p>
               <div className="pt-2"><span className="inline-block rounded-full bg-ink text-white text-[12px] px-3 py-1"><Highlight text={ad.cta} evidence={ev} /></span></div>
             </div>
