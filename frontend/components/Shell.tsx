@@ -22,8 +22,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [role, setRole] = useState("creative_lead");
   const [waiting, setWaiting] = useState<number | null>(null);
-  const [theme, setTheme] = useState("dark");
-  useEffect(() => { setRole(localStorage.getItem("role") || "creative_lead"); setTheme(document.documentElement.dataset.theme || "dark"); }, []);
+  const [theme, setTheme] = useState("light");
+  useEffect(() => { setRole(localStorage.getItem("role") || "creative_lead"); setTheme(document.documentElement.dataset.theme || "light"); }, []);
   const flip = () => { const t = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); setTheme(t); };
   const themeBtn = (
     <button onClick={flip} aria-label="Switch colour theme" className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13.5px] text-white/70 border border-white/15 hover:text-white hover:border-white/35 transition">
@@ -38,7 +38,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {isOn(h) && <i className="absolute -left-4 top-2 bottom-2 w-[3px] rounded-r bg-gold-light" />}
       <I size={small ? 17 : 19} strokeWidth={1.7} className={isOn(h) ? "text-gold-light" : "text-white/55 group-hover:text-white/80"} />
       <span className="flex-1">{l}</span>
-      {h === "/queue" && !!waiting && <span className="rounded-full bg-gold-light text-[#171A2B] text-[12px] font-bold min-w-[22px] text-center px-1.5 leading-[20px]">{waiting}</span>}
+      {h === "/queue" && !!waiting && <span className="rounded-full bg-gold-light text-navy-900 text-[12px] font-bold min-w-[22px] text-center px-1.5 leading-[20px]">{waiting}</span>}
     </Link>);
   const roleSelect = (cls = "") => (
     <select aria-label="Your role" className={`bg-transparent text-white text-[14px] rounded-lg px-2.5 py-2 border border-white/20 focus:outline-none hover:border-white/40 [color-scheme:dark] ${cls}`} value={role}
@@ -151,7 +151,7 @@ export function Kpi({ label, value, hint, tone, ring, index }: { label: string; 
       {ring != null && (
         <svg width="46" height="46" viewBox="0 0 54 54" className="shrink-0 mt-1">
           <circle cx="27" cy="27" r="22" fill="none" stroke="#E5E3DF" strokeWidth="4" />
-          <circle cx="27" cy="27" r="22" fill="none" stroke="#E0BE70" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${ring * 138.2} 138.2`} transform="rotate(-90 27 27)" />
+          <circle cx="27" cy="27" r="22" fill="none" stroke="#1F5FD1" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${ring * 138.2} 138.2`} transform="rotate(-90 27 27)" />
         </svg>
       )}
     </div>

@@ -71,7 +71,7 @@ export default function Activity() {
       <Err e={err} />
       <div className="flex flex-wrap gap-2 mb-6">
         {FILTERS.map(([k, l, fn]) => (
-          <button key={k} onClick={() => setF(k)} className={`rounded-full px-4 py-2 text-[14.5px] font-medium border transition ${f === k ? "bg-navy text-white border-navy" : "bg-sand-50 text-ink border-sand-300 hover:border-navy/50"}`}>
+          <button key={k} onClick={() => setF(k)} className={`rounded-full px-4 py-2 text-[14.5px] font-medium border transition ${f === k ? "bg-accent text-white border-accent" : "bg-sand-50 text-ink border-sand-300 hover:border-navy/50"}`}>
             {l}{rows && <span className={`ml-2 ${f === k ? "text-white/70" : "text-ink-mute"}`}>{count(fn)}</span>}
           </button>))}
       </div>

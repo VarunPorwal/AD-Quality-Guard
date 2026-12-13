@@ -11,9 +11,7 @@ Rule-enforcing review for paid-social ads. Hard brand and legal rules are enforc
 | Database | Neon Postgres |
 | Documents | [PRD](PRD.md) · [Design decisions](docs/decisions.md) · [Deployment](DEPLOY.md) |
 
-Prepared for the Puffy *AI Agent Engineer, Internal Workflows* case study. Seed data uses a fictional brand, Driftwell Sleep. The interface follows Puffy's visual language but uses no Puffy names, logos or photography.
-
-![Home](docs/img/home.jpg)
+Prepared for the Puffy *AI Agent Engineer, Internal Workflows* case study. Seed data uses a fictional brand, Driftwell Sleep. No Puffy names, logos or photography are used. The interface uses a navy and blue palette with a light and a dark mode.
 
 ## Problem
 
@@ -127,12 +125,6 @@ Tracked on the Impact page against the baseline derived from the labels:
 | Accuracy | Leads | Per-rule agreement and every disagreement with quoted evidence |
 | Activity | Leads | Append-only log of checks, decisions, rule changes and evaluations |
 | How it works | All | Interactive view of the review graph |
-
-| Waiting for you | Rules |
-|---|---|
-| ![Waiting for you](docs/img/queue.jpg) | ![Rules](docs/img/rules.jpg) |
-| **Impact** | **Activity** |
-| ![Impact](docs/img/impact.jpg) | ![Activity](docs/img/activity.jpg) |
 
 ## Architecture
 

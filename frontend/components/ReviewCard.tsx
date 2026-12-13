@@ -44,7 +44,7 @@ export default function ReviewCard({ r, children }: { r: any; children?: React.R
         <div className="p-6">
           {failed.length > 0 && <><div className="label">What to fix</div>
           <ul className="space-y-3 mb-5">{failed.map((x: any, i: number) => (
-            <li key={i} className="rounded-xl border border-bad/20 bg-bad-bg/50 p-3.5">
+            <li key={i} className="rounded-xl border border-sand-200 border-l-[3px] border-l-bad bg-sand-50 p-3.5">
               <div className="flex items-center gap-2 flex-wrap"><span className="font-semibold text-[15.5px]">{name(x.rule_key)}</span><Chip v={x.verdict}>{x.verdict === "unsure" ? "Not sure" : "Breaks the rule"}</Chip></div>
               <p className="text-[14.5px] mt-1.5 text-ink-soft">{x.evidence && (x.rule_key.startsWith("V") ? <span className="italic mr-1">{x.evidence}.</span> : <mark className="mark-hl rounded px-1 mr-1">{x.evidence}</mark>)}{x.reason}</p>
             </li>))}</ul></>}
@@ -58,8 +58,8 @@ export default function ReviewCard({ r, children }: { r: any; children?: React.R
           <div className="label">What we changed</div>
           <div className="space-y-3">{r.rewrites.map((w: any) => (
             <div key={w.attempt} className="grid md:grid-cols-2 gap-3 text-[13px]">
-              <div className="rounded-xl bg-bad-bg/60 border border-bad/10 p-3"><div className="text-[11px] font-semibold uppercase tracking-wider text-bad mb-1">Your version</div><b>{w.before.headline}</b><br />{w.before.primary_text}<br /><span className="text-ink-mute">{w.before.cta}</span></div>
-              <div className="rounded-xl bg-ok-bg/70 border border-ok/10 p-3"><div className="text-[11px] font-semibold uppercase tracking-wider text-ok mb-1">Suggested fix {r.rewrites.length > 1 ? w.attempt : ""}</div><b>{w.after.headline}</b><br />{w.after.primary_text}<br /><span className="text-ink-mute">{w.after.cta}</span><div className="text-[12px] text-ink-mute mt-2 italic">{w.change_note}</div></div>
+              <div className="rounded-xl bg-sand-100 border border-sand-200 p-3"><div className="text-[11px] font-semibold uppercase tracking-wider text-ink-mute mb-1">Your version</div><b>{w.before.headline}</b><br />{w.before.primary_text}<br /><span className="text-ink-mute">{w.before.cta}</span></div>
+              <div className="rounded-xl bg-sand-50 border border-accent p-3"><div className="text-[11px] font-semibold uppercase tracking-wider text-accent mb-1">Suggested fix {r.rewrites.length > 1 ? w.attempt : ""}</div><b>{w.after.headline}</b><br />{w.after.primary_text}<br /><span className="text-ink-mute">{w.after.cta}</span><div className="text-[12px] text-ink-mute mt-2 italic">{w.change_note}</div></div>
             </div>))}</div>
         </div>)}
       {children && <div className="px-7 py-4 border-t border-sand-200 bg-sand-100/60">{children}</div>}
