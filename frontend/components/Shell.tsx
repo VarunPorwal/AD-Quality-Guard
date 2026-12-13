@@ -2,62 +2,96 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowRight, Cloud } from "lucide-react";
+import { api } from "@/lib/api";
 
 const NAV: [string, string][] = [["/overview", "Home"], ["/review", "Check an ad"], ["/queue", "Waiting for you"], ["/rulebook", "Rules"]];
 const ADMIN: [string, string][] = [["/dashboard", "Impact"], ["/evals", "Accuracy"], ["/workflow", "How it works"]];
 const ROLES: [string, string][] = [["creative_lead", "Creative lead"], ["reviewer", "Reviewer"], ["viewer", "Viewer"]];
 
-function Mark() {
-  return <span className="w-9 h-9 rounded-xl hero text-white grid place-items-center text-[13px] font-bold">AQ</span>;
+/** Wordmark: serif name with a small cloud, like a consumer sleep brand. */
+function Wordmark({ light = true }: { light?: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 font-serif font-bold text-[24px] leading-none ${light ? "text-white" : "text-ink"}`}>
+      Driftwell<Cloud size={22} strokeWidth={1.6} className="-mb-0.5" />
+    </span>
+  );
 }
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [role, setRole] = useState("creative_lead");
+  const [waiting, setWaiting] = useState<number | null>(null);
   useEffect(() => setRole(localStorage.getItem("role") || "creative_lead"), []);
-  const link = (on: boolean) => `px-3.5 flex items-center relative transition text-[14px] font-medium ${on ? "text-ink" : "text-ink-mute hover:text-ink"}`;
-  const bar = <i className="absolute left-3 right-3 bottom-0 h-[2px] rounded-t bg-gold" />;
+  useEffect(() => { api("/queue").then((q: any[]) => setWaiting(q.length)).catch(() => setWaiting(null)); }, [path]);
+  const isOn = (h: string) => (h === "/overview" ? path === "/" || path.startsWith(h) : path.startsWith(h));
+  const href = (h: string) => (h === "/overview" ? "/" : h);
   return (
-    <div className="min-h-screen overflow-x-hidden">
-      <header className="bg-white/70 backdrop-blur-xl sticky top-0 z-30 border-b border-white/80 shadow-[0_8px_30px_-20px_rgba(79,70,229,.35)]">
-        <div className="max-w-[1320px] mx-auto px-6 h-[60px] flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-3 shrink-0">
-            <Mark />
-            <div className="leading-tight"><div className="font-bold text-[15px]">Driftwell</div><div className="text-[11.5px] text-ink-mute">Ad Quality Guard</div></div>
-          </Link>
-          <nav className="flex overflow-x-auto h-full items-stretch">
-            {NAV.map(([h, l]) => {
-              const on = h === "/overview" ? path === "/" || path.startsWith(h) : path.startsWith(h);
-              return <Link key={h} href={h === "/overview" ? "/" : h} className={link(on)}>{l}{on && bar}</Link>;
-            })}
-            {role === "creative_lead" && <span className="ml-3 pl-4 border-l border-sand-300 flex items-stretch">{ADMIN.map(([h, l]) => <Link key={h} href={h} className={link(path.startsWith(h)) + " !text-[13px]"}>{l}{path.startsWith(h) && bar}</Link>)}</span>}
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
+      <header className="bg-ink-nav text-white sticky top-0 z-30">
+        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center gap-10">
+          <Link href="/" className="shrink-0" aria-label="Driftwell home"><Wordmark /></Link>
+          <nav className="flex gap-7 h-full items-stretch overflow-x-auto">
+            {NAV.map(([h, l]) => (
+              <Link key={h} href={href(h)} className={`flex items-center relative text-[16.5px] font-medium transition ${isOn(h) ? "text-white" : "text-white/75 hover:text-white"}`}>
+                {l}{h === "/queue" && !!waiting && <span className="ml-1.5 rounded-full bg-gold-light text-navy-900 text-[11.5px] font-bold px-1.5 leading-[18px]">{waiting}</span>}
+                {isOn(h) && <i className="absolute left-0 right-0 bottom-0 h-[3px] bg-gold-light" />}
+              </Link>))}
           </nav>
-          <div className="ml-auto hidden md:flex items-center gap-3">
-            <select className="bg-white text-ink text-[13px] rounded-lg px-2.5 py-1.5 border border-sand-300 focus:outline-none focus:border-gold" value={role}
+          <div className="ml-auto flex items-center gap-6 h-full">
+            {role === "creative_lead" && <div className="hidden lg:flex gap-5 h-full items-stretch">{ADMIN.map(([h, l]) => (
+              <Link key={h} href={h} className={`flex items-center relative text-[15px] transition ${isOn(h) ? "text-white" : "text-white/60 hover:text-white"}`}>{l}{isOn(h) && <i className="absolute left-0 right-0 bottom-0 h-[3px] bg-gold-light" />}</Link>))}</div>}
+            <select aria-label="Your role" className="bg-transparent text-white text-[14px] rounded-lg px-2.5 py-1.5 border border-white/25 focus:outline-none hover:border-white/50 [color-scheme:dark]" value={role}
               onChange={(e) => { localStorage.setItem("role", e.target.value); location.reload(); }}>
-              {ROLES.map(([r, l]) => <option key={r} value={r}>{l}</option>)}
+              {ROLES.map(([r, l]) => <option key={r} value={r} className="bg-ink-nav">{l}</option>)}
             </select>
           </div>
         </div>
       </header>
-      <main className="max-w-[1320px] mx-auto px-6 pb-16">{children}</main>
+      <div className="bg-navy text-white">
+        <div className="max-w-[1280px] mx-auto px-6 py-2.5 text-center text-[16px] tracking-[.01em]">
+          {waiting ? <Link href="/queue" className="inline-flex items-center gap-2 hover:opacity-90">
+              <span className="uppercase font-medium">Waiting on you:</span><span className="font-bold text-gold-light">{waiting} ad{waiting > 1 ? "s" : ""} ready for a decision</span><ArrowRight size={16} /></Link>
+            : <span className="uppercase font-medium">Every ad checked <span className="text-gold-light font-bold">before</span> it goes live</span>}
+        </div>
+      </div>
+      <main className="flex-1 w-full max-w-[1280px] mx-auto px-6 pb-20">{children}</main>
+      <footer className="bg-ink-nav text-white">
+        <div className="max-w-[1280px] mx-auto px-6 pt-12 pb-8">
+          <div className="flex flex-wrap items-end justify-between gap-6 pb-8 border-b border-white/15">
+            <div><Wordmark /><p className="font-serif text-[26px] text-white/90 mt-3">Every ad, checked before it ships.</p></div>
+            <Link href="/review" className="btn-gold">Check an ad <ArrowRight size={16} /></Link>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-8 text-[14.5px]">
+            <div><div className="font-serif text-[19px] mb-3">Your work</div>{NAV.map(([h, l]) => <Link key={h} href={href(h)} className="block text-white/70 hover:text-white py-0.5">{l}</Link>)}</div>
+            <div><div className="font-serif text-[19px] mb-3">For leads</div>{ADMIN.map(([h, l]) => <Link key={h} href={h} className="block text-white/70 hover:text-white py-0.5">{l}</Link>)}</div>
+            <div className="col-span-2"><div className="font-serif text-[19px] mb-3">Our promise</div>
+              <p className="text-white/70 max-w-md">Clear rules are enforced automatically. Judgement calls are flagged with the exact words. Nothing goes live without a person&apos;s approval.</p></div>
+          </div>
+          <div className="pt-10 text-[13px] text-white/45">Driftwell Sleep is a fictional brand used for this demo.</div>
+        </div>
+      </footer>
     </div>
   );
 }
 
+/** Warm beige band that opens every page, with a serif title. Children sit in a white panel below the copy. */
 export function PageHeader({ eyebrow, title, sub, action, children }: { eyebrow: string; title: string; sub?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   const clean = title.replace(/[*_]/g, "");
   return (
-    <section className="pt-10 pb-8">
-      <div className="flex items-end justify-between gap-6 flex-wrap">
-        <div>
-          <div className="text-[13px] font-semibold text-gold mb-2">{eyebrow}</div>
-          <h1 className="text-[38px] leading-tight font-bold max-w-3xl bg-gradient-to-r from-ink via-[#3B35B8] to-[#7C3AED] bg-clip-text text-transparent">{clean}</h1>
-          {sub && <p className="text-ink-soft mt-2 max-w-2xl text-[15.5px]">{sub}</p>}
+    <section className="relative w-screen left-1/2 -translate-x-1/2 mb-10 overflow-hidden" style={{ background: "linear-gradient(100deg, #D9C7A7 0%, #E9DDC8 45%, #F1EADF 100%)" }}>
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(600px 260px at 85% 20%, rgba(255,255,255,.55), transparent 70%)" }} />
+      <div className="relative max-w-[1280px] mx-auto px-6 py-12">
+        <div className="flex items-end justify-between gap-6 flex-wrap">
+          <div>
+            <div className="eyebrow mb-3">{eyebrow}</div>
+            <h1 className="text-[42px] leading-[1.12] max-w-3xl">{clean}</h1>
+            {sub && <p className="text-ink-soft mt-3 max-w-2xl text-[18px] leading-relaxed">{sub}</p>}
+          </div>
+          {action}
         </div>
-        {action}
+        {children && <div className="mt-8 bg-white rounded-2xl shadow-soft overflow-hidden">{children}</div>}
       </div>
-      {children && <div className="mt-6 glass rounded-2xl overflow-hidden">{children}</div>}
     </section>
   );
 }
@@ -73,7 +107,7 @@ export const toneOf = (v?: string | null) =>
 
 export function Chip({ v, tone, children }: { v?: string | null; tone?: string; children?: React.ReactNode }) {
   const t = tone ?? toneOf(v);
-  const dot = { good: "#15803D", bad: "#A82E27", warn: "#85590D", info: "#3E5A70", neutral: "#757A8E" }[t];
+  const dot = { good: "#2E7D4F", bad: "#B03A2E", warn: "#8F6C1A", info: "#3E5A70", neutral: "#757A8E" }[t];
   return <span className={`pill ${TONE[t]}`}><i className="w-1.5 h-1.5 rounded-full" style={{ background: dot }} />{children ?? v}</span>;
 }
 
@@ -82,14 +116,14 @@ export function Err({ e }: { e: string }) {
 }
 
 export function Empty({ title, sub }: { title: string; sub?: string }) {
-  return <div className="rounded-lg border border-dashed border-sand-300 bg-white/60 text-center py-14"><div className="font-extrabold text-lg">{title}</div>{sub && <p className="text-ink-mute mt-1 max-w-sm mx-auto">{sub}</p>}</div>;
+  return <div className="rounded-2xl border border-dashed border-sand-300 bg-white/70 text-center py-14"><div className="font-serif font-bold text-[22px]">{title}</div>{sub && <p className="text-ink-mute mt-1 max-w-sm mx-auto">{sub}</p>}</div>;
 }
 
 export function Highlight({ text, evidence }: { text: string; evidence: (string | null)[] }) {
   const ev = evidence.filter((e): e is string => !!e && text.includes(e));
   if (!ev.length) return <>{text}</>;
   const re = new RegExp("(" + ev.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "g");
-  return <>{text.split(re).map((p, i) => ev.includes(p) ? <mark key={i} className="bg-[#FFE9A8] text-ink rounded px-0.5 [box-decoration-break:clone]">{p}</mark> : <span key={i}>{p}</span>)}</>;
+  return <>{text.split(re).map((p, i) => ev.includes(p) ? <mark key={i} className="bg-[#F6DFA4] text-ink rounded px-0.5 [box-decoration-break:clone]">{p}</mark> : <span key={i}>{p}</span>)}</>;
 }
 
 /** Light KPI card for body content. */
@@ -97,7 +131,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className={`card !p-4 ${tone === "bad" ? "!border-bad/40" : ""}`} title={hint}>
       <div className="label !mb-2">{label}</div>
-      <div className={`font-extrabold text-[30px] tracking-tight leading-none ${tone === "bad" ? "text-bad" : tone === "good" ? "text-ok" : ""}`}>{value}</div>
+      <div className={`font-serif font-bold text-[32px] leading-none ${tone === "bad" ? "text-bad" : tone === "good" ? "text-ok" : ""}`}>{value}</div>
       {hint && <div className="text-[11.5px] text-ink-mute mt-2 leading-snug">{hint}</div>}
     </div>
   );
@@ -105,18 +139,18 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
 
 /** KPI cell for the black band: hairline-divided like a spec sheet. */
 export function Kpi({ label, value, hint, tone, ring, index }: { label: string; value: React.ReactNode; hint?: string; tone?: "good" | "bad"; ring?: number | null; index?: string }) {
-  const c = tone === "bad" ? "#B91C1C" : tone === "good" ? "#15803D" : "#1A1D23";
+  const c = tone === "bad" ? "#B03A2E" : tone === "good" ? "#2E7D4F" : "#333333";
   return (
     <div className="px-6 py-6 border-sand-300 [&:not(:first-child)]:lg:border-l flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <div className=" text-[10.5px] uppercase tracking-[.16em] text-ink-mute">{index && <span className="text-gold mr-2">{index}</span>}{label}</div>
-        <div className="font-display font-semibold text-[36px] leading-none font-bold mt-4" style={{ color: c }}>{value}</div>
+        <div className="text-[13px] font-semibold text-ink-mute">{index && <span className="text-gold mr-2">{index}</span>}{label}</div>
+        <div className="font-serif font-bold text-[36px] leading-none mt-3" style={{ color: c }}>{value}</div>
         {hint && <div className="text-[12.5px] text-ink-mute mt-3">{hint}</div>}
       </div>
       {ring != null && (
         <svg width="46" height="46" viewBox="0 0 54 54" className="shrink-0 mt-1">
-          <circle cx="27" cy="27" r="22" fill="none" stroke="#ECECE6" strokeWidth="4" />
-          <circle cx="27" cy="27" r="22" fill="none" stroke="#6366F1" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${ring * 138.2} 138.2`} transform="rotate(-90 27 27)" />
+          <circle cx="27" cy="27" r="22" fill="none" stroke="#E5E3DF" strokeWidth="4" />
+          <circle cx="27" cy="27" r="22" fill="none" stroke="#E0BE70" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${ring * 138.2} 138.2`} transform="rotate(-90 27 27)" />
         </svg>
       )}
     </div>

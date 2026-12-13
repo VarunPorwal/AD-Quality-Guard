@@ -45,7 +45,7 @@ This project is the working version of my Phase 1 case-study answer for Puffy (A
 **Non-goals (v1)**
 - Real ad-platform integrations (Meta/Google Ads), video ads, multi-tenant, SSO.
 - Generating ads from scratch (the system reviews and repairs copy; it doesn't replace copywriters).
-- Using any real brand's logos, photos or trademarked assets. Seed data uses the fictional brand **Driftwell Sleep**. The UI *theme* is deliberately inspired by Puffy's public visual identity: cream backgrounds (#FAF6EF), deep slate-navy ink (#2B2F44), warm gold accent (#E0BE70 / #C79344), soft blue-grey (#B8CBD8), serif display headings, calm and friendly tone.
+- Using any real brand's logos, photos or trademarked assets. Seed data uses the fictional brand **Driftwell Sleep**. The UI *theme* is inspired by Puffy's public site language: black top nav, navy (#2B2F44) bands with gold (#E0BE70) highlights, warm beige hero bands, cream page (#F1EEEA), white rounded cards with beige label bands, PT Serif headings and Mukta body text. No Puffy logos, name or photos are used.
 
 ---
 
@@ -386,7 +386,7 @@ GET  /health
 4. **Evals** — latest run: overall agreement, kappa, hard false passes (big number, must be 0), per-rule table, disagreements list, run history chart; candidate labels from overrides.
 5. **Dashboard** — impact metrics vs baseline, decision-rule status, weekly summary.
 
-Design: premium, calm, readable; Puffy-inspired palette (see Non-goals for exact colours); left sidebar nav, serif headings, soft shadows, no clutter. It should look like an internal tool a team would actually use.
+Design: warm, calm, readable, in the Puffy-inspired language above; top navigation, serif headings, plain-language copy for marketers, task-first home screen, numbers shown as charts. It should look like a tool the ad team actually wants to use.
 
 ---
 

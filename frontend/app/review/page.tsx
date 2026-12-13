@@ -26,9 +26,9 @@ export default function Review() {
           <div><div className="flex justify-between"><label className="label">Headline</label>{n(f.headline, 40)}</div><input className="input" value={f.headline} onChange={set("headline")} placeholder="Sleep cooler, wake brighter" /></div>
           <div><div className="flex justify-between"><label className="label">Primary text</label>{n(f.primary_text, 125)}</div><textarea className="input" rows={4} value={f.primary_text} onChange={set("primary_text")} placeholder="Breathable foams that keep you comfortable all night." /></div>
           <div><div className="flex justify-between"><label className="label">Call to action</label>{n(f.cta, 20)}</div><input className="input" value={f.cta} onChange={set("cta")} /></div>
-          <label className="flex items-start gap-2.5 text-[13px] text-ink-soft cursor-pointer"><input type="checkbox" className="mt-1 accent-[#15803D]" checked={f.has_promo} onChange={(e) => setF({ ...f, has_promo: e.target.checked })} />Active promotion (allows urgency wording)</label>
+          <label className="flex items-start gap-2.5 text-[13px] text-ink-soft cursor-pointer"><input type="checkbox" className="mt-1 accent-[#2B2F44]" checked={f.has_promo} onChange={(e) => setF({ ...f, has_promo: e.target.checked })} />Active promotion (allows urgency wording)</label>
           <div><label className="label">Image (optional)</label>
-            <input type="file" accept="image/png,image/jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-[13px] text-ink-mute file:mr-3 file:rounded-full file:border-0 file:bg-sand-200 file:px-3.5 file:py-1.5 file:text-[12px] file:font-medium file:text-ink hover:file:bg-sand-300" />
+            <input type="file" accept="image/png,image/jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-[13px] text-ink-mute file:mr-3 file:rounded-lg file:border-0 file:bg-beige-100 file:px-3.5 file:py-1.5 file:text-[12px] file:font-medium file:text-ink hover:file:bg-sand-300" />
             <p className="text-[11.5px] text-ink-mute mt-1.5">PNG or JPG, up to 5 MB.</p></div>
           <button className="btn-accent w-full !py-2.5" disabled={busy || !f.headline || !f.primary_text} onClick={submit}>{busy ? "Checking…" : "Check this ad"}</button>
           <Err e={err} />

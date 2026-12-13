@@ -36,17 +36,17 @@ const EDGES: [string, string, string | undefined, string, string][] = [
 ];
 
 const KIND: Record<Kind, { chip: string; tag: string }> = {
-  code: { chip: "#9AA0A6", tag: "CODE" }, model: { chip: "#6366F1", tag: "MODEL" }, human: { chip: "#FFFFFF", tag: "PERSON" }, loop: { chip: "#F0A35E", tag: "LOOP" },
+  code: { chip: "#9AA0A6", tag: "CODE" }, model: { chip: "#E0BE70", tag: "MODEL" }, human: { chip: "#FFFFFF", tag: "PERSON" }, loop: { chip: "#F0A35E", tag: "LOOP" },
 };
 type Status = "idle" | "active" | "done" | "error";
 const HANDLE = { background: "transparent", width: 6, height: 6, border: "none", opacity: 0 } as const;
 
 function Step({ data }: NodeProps<Node<{ id: string; status: Status; selected?: boolean; count?: number }>>) {
   const info = NODE_INFO[data.id]; const k = KIND[info.kind]; const st = data.status; const Icon = info.icon;
-  const ring = st === "active" ? "border-[#6366F1] node-active" : st === "done" ? "border-[#4F46E5]/60" : st === "error" ? "border-[#FF6B5E]" : "border-[#23292E]";
-  const led = st === "active" ? "#6366F1" : st === "done" ? "#4F46E5" : st === "error" ? "#FF6B5E" : "#3A4248";
+  const ring = st === "active" ? "border-[#E0BE70] node-active" : st === "done" ? "border-[#C79A3E]/60" : st === "error" ? "border-[#FF6B5E]" : "border-[#41466A]";
+  const led = st === "active" ? "#E0BE70" : st === "done" ? "#C79A3E" : st === "error" ? "#FF6B5E" : "#555B7D";
   return (
-    <div className={`w-[190px] rounded-xl border bg-gradient-to-b from-[#13171A] to-[#0C0F11] px-3.5 py-3 transition-all duration-300 ${ring} ${data.selected ? "ring-2 ring-white/70" : ""}`}>
+    <div className={`w-[190px] rounded-xl border bg-gradient-to-b from-[#30354D] to-[#272B40] px-3.5 py-3 transition-all duration-300 ${ring} ${data.selected ? "ring-2 ring-white/70" : ""}`}>
       <Handle id="tl" type="target" position={Position.Left} style={HANDLE} />
       <Handle id="tt" type="target" position={Position.Top} style={HANDLE} />
       <Handle id="bt" type="target" position={Position.Bottom} style={HANDLE} />
@@ -58,14 +58,14 @@ function Step({ data }: NodeProps<Node<{ id: string; status: Status; selected?: 
         <span className="w-9 h-9 rounded-lg grid place-items-center shrink-0" style={{ background: `${k.chip}33`, color: k.chip }}><Icon size={18} strokeWidth={2} /></span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[9.5px] font-bold tracking-[.14em] text-[#7C858D]">{k.tag}</span>
+            <span className="text-[9.5px] font-bold tracking-[.14em] text-[#B8CBD8]">{k.tag}</span>
             <span className="flex items-center gap-1.5 text-[10.5px] font-semibold" style={{ color: led }}>
               {st === "done" && data.count && data.count > 1 ? `×${data.count}` : st === "idle" ? "" : st === "active" ? "running" : st === "error" ? "error" : "done"}
               <i className="w-2 h-2 rounded-full" style={{ background: led, boxShadow: st === "idle" ? "none" : `0 0 8px ${led}` }} />
             </span>
           </div>
           <div className="font-extrabold text-[14.5px] leading-tight text-white mt-0.5">{info.label}</div>
-          <div className="text-[11.5px] text-[#8A939B] leading-snug">{info.sub}</div>
+          <div className="text-[11.5px] text-[#B8CBD8] leading-snug">{info.sub}</div>
         </div>
       </div>
     </div>
@@ -115,21 +115,21 @@ export default function PipelineGraph({ steps, running, height = 380, selectable
   const edges: Edge[] = useMemo(() => EDGES.map(([s, t, label, sh, th], i) => {
     let used = false, live = false;
     for (let j = 1; j < shown.length; j++) if (shown[j - 1] === s && shown[j] === t) { used = true; if (j === shown.length - 1 && activeNode) live = true; }
-    const col = live ? "#6366F1" : used ? "#4F46E5" : "#3A4248";
+    const col = live ? "#E0BE70" : used ? "#C79A3E" : "#555B7D";
     return { id: `e${i}`, source: s, target: t, sourceHandle: sh, targetHandle: th, label, className: live ? "flow-active" : "", type: "smoothstep",
       style: { stroke: col, strokeWidth: used || live ? 2.6 : 1.8, filter: used || live ? `drop-shadow(0 0 4px ${col})` : undefined },
-      labelStyle: { fontSize: 10.5, fontWeight: 700, fill: used ? "#C7D2FE" : "#9AA3AB" }, labelBgPadding: [7, 4], labelBgBorderRadius: 6,
-      labelBgStyle: { fill: "#0F1316", stroke: "#2A3238", strokeWidth: 1 },
+      labelStyle: { fontSize: 10.5, fontWeight: 700, fill: used ? "#F3E3BC" : "#B8CBD8" }, labelBgPadding: [7, 4], labelBgBorderRadius: 6,
+      labelBgStyle: { fill: "#22253A", stroke: "#41466A", strokeWidth: 1 },
       markerEnd: { type: MarkerType.ArrowClosed, color: col, width: 14, height: 14 } } as Edge;
   }), [shown, activeNode]);
 
   return (
-    <div className="rounded-xl overflow-hidden border border-[#14181B]" style={{ height, background: "radial-gradient(900px 380px at 50% 0%, #10171A 0%, #050607 75%)" }}>
+    <div className="rounded-xl overflow-hidden border border-[#22253A]" style={{ height, background: "radial-gradient(900px 380px at 50% 0%, #2E3350 0%, #1C1F30 75%)" }}>
       <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.06 }} minZoom={0.3} maxZoom={1.4}
         nodesConnectable={false} proOptions={{ hideAttribution: true }}
         onNodeClick={selectable ? (_, n) => { setSel(n.id); onSelect?.(n.id); } : undefined} onPaneClick={() => { setSel(null); onSelect?.(null); }}>
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} color="#1F262B" />
-        <Controls showInteractive={false} className="!shadow-none [&>button]:!bg-[#13171A] [&>button]:!border-[#23292E] [&>button]:!fill-[#C9CED2]" />
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} color="#3A3F5C" />
+        <Controls showInteractive={false} className="!shadow-none [&>button]:!bg-[#30354D] [&>button]:!border-[#41466A] [&>button]:!fill-[#C9CED2]" />
       </ReactFlow>
     </div>
   );

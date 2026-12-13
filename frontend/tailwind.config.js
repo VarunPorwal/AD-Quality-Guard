@@ -1,24 +1,30 @@
+/** Driftwell design tokens. Warm cream page, navy bands, gold highlights, PT Serif headings + Mukta body. */
 module.exports = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        sand: { 50: "#FFFFFF", 100: "#FAFAF7", 200: "#ECECE6", 300: "#DCDCD4" },
-        ink: { DEFAULT: "#1A1D23", soft: "#454B55", mute: "#6B7280", nav: "#1A1D23" },
-        cloud: { 50: "#EEF0FF", 100: "#E0E3FF", 500: "#6366F1", 600: "#4F46E5", 700: "#4338CA" },
-        mist: { 100: "#EDEEEC", 300: "#C9CCC8", 700: "#43484D" },
-        gold: "#4F46E5",
-        ok: { DEFAULT: "#15803D", bg: "#DCFCE7" },
-        bad: { DEFAULT: "#B91C1C", bg: "#FEE2E2" },
-        warn: { DEFAULT: "#92400E", bg: "#FEF3C7" },
+        sand: { 50: "#FFFFFF", 100: "#F1EEEA", 200: "#E5E3DF", 300: "#D5D2CC" },
+        beige: { 100: "#F6EFE3", 200: "#EADCC4", 400: "#BCA584" },
+        ink: { DEFAULT: "#333333", soft: "#4A4F5C", mute: "#596C7F", nav: "#0D0D0D" },
+        navy: { DEFAULT: "#2B2F44", 700: "#22253A", 900: "#171A2B" },
+        cloud: { 50: "#EEF2F6", 100: "#DCE5EC", 300: "#B8CBD8", 500: "#596C7F", 600: "#3C4660", 700: "#2B2F44" },
+        mist: { 100: "#EEF2F6", 300: "#B8CBD8", 700: "#3E5A70" },
+        gold: { DEFAULT: "#8F6C1A", light: "#E0BE70", bg: "#FBF3E1" },
+        ok: { DEFAULT: "#2E7D4F", bg: "#E3F1E7" },
+        bad: { DEFAULT: "#B03A2E", bg: "#F8E5E2" },
+        warn: { DEFAULT: "#8F6C1A", bg: "#FBF0D6" },
       },
       fontFamily: {
-        display: ['"Inter Variable"', "Inter", "system-ui", "sans-serif"],
-        serif: ['"Inter Variable"', "Inter", "system-ui", "sans-serif"],
-        sans: ['"Inter Variable"', "Inter", "system-ui", "-apple-system", '"Segoe UI"', "sans-serif"],
-        mono: ['"Inter Variable"', "ui-monospace", "SFMono-Regular", "monospace"],
+        serif: ['"PT Serif"', "Georgia", "Cambria", "serif"],
+        display: ['"PT Serif"', "Georgia", "serif"],
+        sans: ["Mukta", "system-ui", "-apple-system", '"Segoe UI"', "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "monospace"],
       },
-      boxShadow: { soft: "0 1px 2px rgba(31,35,55,.06)", pop: "0 10px 30px -12px rgba(31,35,55,.25)" },
+      boxShadow: {
+        soft: "0 1px 2px rgba(43,47,68,.06), 0 4px 14px -6px rgba(43,47,68,.10)",
+        pop: "0 18px 40px -18px rgba(43,47,68,.35)",
+      },
     },
   },
   plugins: [],

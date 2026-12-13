@@ -17,25 +17,30 @@ export default function Queue() {
   };
   return (
     <>
-      <PageHeader eyebrow="Queue" title="Waiting on a *person*" sub="Nothing is auto-approved. Ads that did not pass every hard rule in code can only be rejected." />
+      <PageHeader eyebrow="Waiting for you" title="Waiting for your decision" sub="Each ad has been checked. Approve it, or send it back. Nothing goes live until you say so." />
       <Err e={err} />
-      {items === null ? <div className="skeleton h-40" /> : items.length === 0 ? <Empty title="You're all caught up" sub="Reviews that pass, or that the system could not decide, land here." /> :
-        <div className="space-y-8">{items.map((r) => {
+      {items === null ? <div className="skeleton h-40" /> : items.length === 0 ? <Empty title="You're all caught up" sub="Checked ads that need your approval will appear here." /> :
+        <div className="space-y-8 max-w-[1080px] mx-auto">{items.map((r) => {
           const o = ov[r.id] ?? { rule: "", reason: "" };
           const can = r.verdict === "PASS";
           return (
-            <section key={r.id} className="space-y-3">
-              <ReviewCard r={r} />
-              <div className="card !py-3 flex flex-wrap gap-2 items-center">
-                <button className="btn-accent" disabled={!can} title={can ? "" : "Only ads that passed all rules in code can be approved"} onClick={() => act(r.id, "APPROVE")}>Approve</button>
-                <button className="btn-ghost" onClick={() => act(r.id, "REJECT", { reason: "rejected by reviewer" })}>Reject</button>
-                <span className="w-px h-6 bg-sand-300 mx-2" />
-                <select className="input !w-auto !py-1.5" value={o.rule} onChange={(e) => setOv({ ...ov, [r.id]: { ...o, rule: e.target.value } })}>
-                  <option value="">Disagree with…</option>{[...new Set(r.results.map((x: any) => x.rule_key))].map((k: any) => <option key={k} value={k}>{name(k)}</option>)}
-                </select>
-                <input className="input !w-64 !py-1.5" placeholder="Why the verdict is wrong" value={o.reason} onChange={(e) => setOv({ ...ov, [r.id]: { ...o, reason: e.target.value } })} />
-                <button className="btn-ghost" disabled={!o.rule || !o.reason} onClick={() => act(r.id, "OVERRIDE", { rule_key: o.rule, reason: o.reason })}>Override</button>
-              </div>
+            <section key={r.id}>
+              <ReviewCard r={r}>
+                <div className="flex flex-wrap gap-3 items-center">
+                  <button className="btn !px-6" disabled={!can} title={can ? "" : "This ad still breaks a rule, so it can only be sent back"} onClick={() => act(r.id, "APPROVE")}>Approve and publish</button>
+                  <button className="btn-ghost" onClick={() => act(r.id, "REJECT", { reason: "rejected by reviewer" })}>Send back</button>
+                  <details className="ml-auto group">
+                    <summary className="cursor-pointer text-[14.5px] link list-none">Think a result is wrong?</summary>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      <select className="input !w-auto !py-2" value={o.rule} onChange={(e) => setOv({ ...ov, [r.id]: { ...o, rule: e.target.value } })}>
+                        <option value="">Choose the rule…</option>{[...new Set(r.results.map((x: any) => x.rule_key))].map((k: any) => <option key={k} value={k}>{name(k)}</option>)}
+                      </select>
+                      <input className="input !w-64 !py-2" placeholder="Tell us why" value={o.reason} onChange={(e) => setOv({ ...ov, [r.id]: { ...o, reason: e.target.value } })} />
+                      <button className="btn-ghost" disabled={!o.rule || !o.reason} onClick={() => act(r.id, "OVERRIDE", { rule_key: o.rule, reason: o.reason })}>Send feedback</button>
+                    </div>
+                  </details>
+                </div>
+              </ReviewCard>
             </section>);
         })}</div>}
     </>
