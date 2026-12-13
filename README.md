@@ -1,78 +1,215 @@
 # Ad Quality Guard
 
-**Live:** UI https://ad-quality-guard.vercel.app · API https://aqg-api.onrender.com · DB Neon Postgres
+Rule-enforcing review for paid-social ads. Hard brand and legal rules are enforced in code, tone and imagery are judged by a model and measured against the team's own decisions, and nothing is published without a person's approval.
 
-A rule-enforcing ad review system the creative team can run themselves. Fictional brand: **Driftwell Sleep**.
+[![CI](https://github.com/VarunPorwal/AD-Quality-Guard/actions/workflows/ci.yml/badge.svg?branch=claude/gifted-galileo-bmopcs)](https://github.com/VarunPorwal/AD-Quality-Guard/actions/workflows/ci.yml)
 
-> **The agent can't be trusted to follow the rules, so it doesn't have to be:** code enforces hard rules, the judge is measured against people, and a person approves.
-
-*(add: 2-min Loom · live URL)*
-
-## The problem
-A creative team shares trial ads and written brand rules, and cannot rely on an AI agent to follow them. The goal is a workflow the team operates alone and that measurably improves ad quality.
-
-## Results (live Gemini, latest recorded run)
-`make eval` on the 50-ad golden set with `gemini-3.1-flash-lite` (fast) and `gemini-3-flash-preview` (strong/vision):
-
-| Metric | Value |
+| | |
 |---|---|
-| Hard-rule false passes | **0** |
-| Verdict agreement / Cohen's kappa | 92% / 0.84 |
-| Hard rules H1-H8 | 100% precision and recall |
-| Visual rules V1-V3 | 100% on the ads that completed |
-| Weakest rules | **S3 plain language** (recall 33%, precision 12%) and **S2 lead with benefit** (precision 40%) |
-| Cost per ad / p95 latency | ~$0.0003 / ~10 s (rate-limited free key) |
-| Failed closed | 3 ads (V3 vision calls hit the key's quota -> routed to a person, as designed) |
+| Application | https://ad-quality-guard.vercel.app |
+| API | https://aqg-api.onrender.com ([health](https://aqg-api.onrender.com/health)) |
+| Database | Neon Postgres |
+| Documents | [PRD](PRD.md) · [Design decisions](docs/decisions.md) · [Deployment](DEPLOY.md) |
 
-Honest reading: code-enforced rules are perfect; the soft-tone judge is the weak spot. It over-flags S3 on ads that already fail a hard rule (e.g. medical claims called "hype"), and missed the prompt-injection ad on S3 (the ad still FAILs overall via H2). Next cycle: clarify S3's rubric in the Rulebook page, test the diff, publish. Mock-provider numbers (offline, 100%) are kept only for CI and demos.
+Prepared for the Puffy *AI Agent Engineer, Internal Workflows* case study. Seed data uses a fictional brand, Driftwell Sleep. The interface follows Puffy's visual language but uses no Puffy names, logos or photography.
 
-CI replays these recorded responses (`seed/cassettes.json`), so the gate runs without an API key. The golden-set labels were drafted by an AI assistant and must be reviewed by a human before the numbers are trusted.
+![Home](docs/img/home.jpg)
 
-## How it maps to the case-study answer
-| # | Case-study row | Implemented as |
+## Problem
+
+The creative team works from written brand rules and a set of trial ads, and a general-purpose AI agent cannot be relied on to apply those rules consistently. Rules such as "no medical claims" must hold on every ad, not on most of them. The system therefore does not depend on the model following instructions: every rule that can be expressed as code is enforced by code, the model is limited to tone and imagery, its judgements are evaluated against labelled examples, and a reviewer approves every ad.
+
+## Results
+
+Evaluation on 50 labelled ads using `gemini-3.1-flash-lite` (default) and `gemini-3-flash-preview` (second opinion, images, rewrites). The responses are recorded and replayed in CI, so the same result is re-verified on every push.
+
+| Metric | Result |
+|---|---|
+| Ads breaking a hard rule that were passed | **0 of 50** |
+| Verdict agreement with reviewers | **92%** (46 of 50) |
+| Cohen's kappa | **0.84** |
+| Hard rules (8, code) | 100% precision and recall |
+| Image rules (3, vision model) | 100% agreement on 12 image ads |
+| Cost per ad | **$0.0003** (26% of ads used the stronger model) |
+| Time per ad, single pass | ~3 s on the live API |
+| Ads routed to a person due to errors | 3 of 50 (API quota), none passed |
+| Baseline from labels | 36% first-pass rate, 0.64 revision rounds per ad |
+
+**Per rule**
+
+| Rule | Method | Ads | Precision | Recall | Agreement |
+|---|---|:-:|:-:|:-:|:-:|
+| H1 No medical or health claims | Code | 47 | 100% | 100% | 100% |
+| H2 Every claim maps to an approved claim | Code | 47 | 100% | 100% | 100% |
+| H3 Discount requires "Terms apply" | Code | 47 | 100% | 100% | 100% |
+| H4 Discount must not exceed 50% | Code | 47 | 100% | 100% | 100% |
+| H5 Length limits (40 / 125 / 20) | Code | 47 | 100% | 100% | 100% |
+| H6 No competitor brand names | Code | 47 | 100% | 100% | 100% |
+| H7 No unsupported superlatives | Code | 47 | 100% | 100% | 100% |
+| H8 Urgency only during a promotion | Code | 47 | 100% | 100% | 100% |
+| S1 Warm, calm, confident tone | Model | 47 | 100% | 100% | 100% |
+| S2 Lead with a customer benefit | Model | 47 | 40% | 100% | 94% |
+| S3 Plain language | Model | 47 | 12% | 33% | 81% |
+| S4 Exactly one call to action | Model | 47 | 100% | 100% | 100% |
+| V1 Logo in a corner | Vision | 12 | 100% | 100% | 100% |
+| V2 Product clearly visible | Vision | 12 | 100% | 100% | 100% |
+| V3 On-image text under ~20% | Vision | 12 | n/a | n/a | 100% |
+
+Precision and recall are measured on the "fail" class. n/a: no ad in the set failed that rule.
+
+**Interpretation**
+
+- The rules enforced in code are exact. The weakness is the tone judge: S3 and S2 over-flag ads that already fail a hard rule. Overall verdicts remain correct because the hard rule decides, but the extra flags add noise for reviewers. The next step is to tighten the S3 rubric through the rule-change process below and re-measure.
+- Production volume is too low to judge impact yet (6 live checks). The decision rule on the Impact page reports "collecting data".
+- Live checks that need a rewrite take longer (median 17.8 s across the 6 production checks): each rewrite is a full second pass, and the API runs on a free tier that sleeps when idle.
+- The labels in `seed/golden_set.jsonl` were drafted with an AI assistant and must be reviewed by the team before these figures are used for a go-live decision.
+
+## Review pipeline
+
+```mermaid
+flowchart LR
+    A[Ad submitted] --> B[Code checks<br/>8 hard rules]
+    B --> C[Tone check<br/>fast model]
+    C -->|unsure| D[Second opinion<br/>strong model]
+    C --> E[Image check<br/>vision model]
+    D --> E
+    E --> F{Verdict<br/>computed in code}
+    F -->|pass| G[Reviewer approves<br/>or sends back]
+    F -->|text fails, under 2 attempts| H[Suggested rewrite]
+    H -->|full re-check| B
+    F -->|image fails, attempts used,<br/>unsure, or any error| I[Escalated to reviewer]
+```
+
+| Guarantee | Implementation | Tests |
 |---|---|---|
-| 1 | Rules -> typed rules, examples, sign-off | Rule Compiler + rulebook versions (`/rulebooks/compile`, Rulebook page) |
-| 2 | Labelled trial ads, baseline | Golden set + baseline from labels (`seed/`, `baseline_from_labels`) |
-| 3 | Claims map to approved claims | Claims catalog; code maps judge-extracted claims (H2) |
-| 4 | Code check -> tone judge -> rewrite/escalate | LangGraph pipeline (`backend/app/graph/build.py`) |
-| 5 | Human approval, log, report, decision rule | Queue, audit log, dashboard, weekly report |
-| 6 | Handover: safe rule edits | Edit -> test on golden set -> verdict diff -> publish / rollback |
+| The model proposes, code decides, a person approves | Verdict computed by `aggregate_verdict`; approval of an ad with a failing hard rule is refused in the graph and in the API | `test_approve_refused_when_hard_rule_failing`, `test_hard_fail_cannot_be_approved` |
+| Every model failure cites evidence | A "fail" must quote an exact substring of the ad, otherwise it is downgraded to "unsure" | `test_evidence_downgrade`, `test_h1_evidence_is_substring` |
+| Claims are matched in code | Model-extracted claims are fuzzy-matched to the approved list and must contain identical numbers ("200-night" never matches "100-night") | `test_claim_mapping` |
+| Fail closed | Errors, timeouts, quota limits and invalid output route to a reviewer, never to a pass; completed checks are kept for the reviewer | `test_llm_error_fails_closed`, `test_transient_error_retries_then_fails_closed`, `test_fail_closed_keeps_finished_code_checks` |
+| Bounded autonomy | One loop, at most two rewrites, each re-checked from the first step | `test_text_fail_rewrites_then_passes`, `test_two_failed_rewrites_escalate` |
+| Durable state | Each step is checkpointed in Postgres; a review awaiting approval survives an API restart | Verified locally against Postgres 16 |
 
-## Improvements after submitting
-Vision check for image ads - per-rule judge accuracy as a number - revision rounds and time-to-approval - fast/strong model routing with cost per ad - "improve before stop" decision rule - fail closed everywhere.
+## Rule changes
+
+A rule edit creates a draft; the live rules are unchanged. "Test this change" runs all 50 labelled ads against both the draft and the live version and lists every ad whose verdict changes, with the rule responsible. Publishing is blocked until the exact current draft (by hash) has been tested and every rule has a passing and a failing example. The previous version is archived and can be restored in one step. Covered by `test_safe_rule_change_flow`.
+
+## Quality gate
+
+Each push runs the backend test suite (57 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
+
+| Condition | Threshold |
+|---|---|
+| Ads breaking a hard rule that were passed | more than 0 |
+| Overall verdict agreement | below 85% |
+| Recall on any rule versus the stored baseline | drops by more than 10 points |
+
+A scheduled workflow (`.github/workflows/eval.yml`) runs the same evaluation against the live models daily when an API key is configured.
+
+## Rollout decision
+
+Tracked on the Impact page against the baseline derived from the labels:
+
+| State | Condition |
+|---|---|
+| Expand | First-pass rate above the 36% baseline and reviewer overrides below 15%, for two consecutive weeks |
+| Improve | Not yet better: refine rules or prompts and re-test on the labelled ads |
+| Stop | No improvement after two improvement cycles |
+
+## Application
+
+| Page | Audience | Purpose |
+|---|---|---|
+| Home | All | Start a check, see pending decisions and the most common rule failures |
+| Check an ad | Marketers | Submit copy and an optional image; receive a verdict, the exact words at issue and a suggested fix |
+| Waiting for you | Reviewers | Inbox of checked ads; approve, send back or report an incorrect result |
+| Rules | All | Each rule in plain language with passing and failing examples; editing for leads |
+| Impact | Leads | Performance against the baseline and the rollout decision |
+| Accuracy | Leads | Per-rule agreement and every disagreement with quoted evidence |
+| Activity | Leads | Append-only log of checks, decisions, rule changes and evaluations |
+| How it works | All | Interactive view of the review graph |
+
+| Waiting for you | Rules |
+|---|---|
+| ![Waiting for you](docs/img/queue.jpg) | ![Rules](docs/img/rules.jpg) |
+| **Impact** | **Activity** |
+| ![Impact](docs/img/impact.jpg) | ![Activity](docs/img/activity.jpg) |
 
 ## Architecture
+
+| Layer | Technology | Notes |
+|---|---|---|
+| Interface | Next.js 15, Tailwind, React Flow | Hosted on Vercel |
+| API | FastAPI, Pydantic v2 | Signed role tokens, idempotency keys on decisions; hosted on Render (`render.yaml`) |
+| Workflow | LangGraph | Single bounded graph with a human interrupt and Postgres checkpoints |
+| Hard rules | Python | Banned terms, patterns, length limits, approved-claims matching; 8 of 15 rules need no model |
+| Models | Google Gemini | Fast model for all soft rules in one call; strong model only for uncertain rules, images and rewrites |
+| Model interface | Provider abstraction with record and replay | Model changes are evaluated before they are adopted; CI needs no key |
+| Data | Neon Postgres (SQLite locally) | Rulebooks, reviews, results, append-only audit log, evaluation runs, checkpoints |
+| Integration | n8n (optional) | Example webhook for Slack approvals in `integrations/n8n/` |
+
 ```
-Next.js UI -> FastAPI -> LangGraph (checkpointed) -> deterministic checks (pure)
-                              |                      -> fast model -> strong model (uncertain rules, vision, rewrite)
-                              +-> Postgres (rulebooks, reviews, audit log, evals)
+backend/app/
+  checks/deterministic.py   code-enforced rules
+  graph/build.py            review graph: routing, verdict, rewrite loop, human interrupt
+  llm/                      provider interface (Gemini, offline, record/replay) and router
+  evals/                    evaluation harness and CI gate
+  services.py               reviews, decisions, rule changes, audit log
+  main.py                   API
+backend/tests/              57 tests
+frontend/app/               application pages
+prompts/                    versioned prompts
+seed/                       rulebook, approved claims, 50 labelled ads, images, recorded responses
 ```
-Graph: `load_context -> deterministic_checks -> text_judge_fast -> [text_judge_strong] -> vision_judge -> aggregate -> PASS: human_approval | text FAIL (<2 tries): rewrite -> deterministic_checks | visual FAIL / 2 failed rewrites / UNSURE / any error: escalate_to_human -> finalize`.
 
-Decisions and deviations from the PRD: [`docs/decisions.md`](docs/decisions.md). n8n belongs at the edges (triggers, Slack buttons, weekly post); an example webhook flow is in `integrations/n8n/`.
+## Running locally
 
-## Safe rule changes
-Edit a rule -> a DRAFT copy is created -> **Test this change** runs the golden set on both versions and lists every ad whose verdict flips, with the rule responsible -> Publish (blocked until tested and every rule has pass+fail examples) -> Rollback is one click. (The test suite does this with H7 and "best": `test_safe_rule_change_flow`.)
-
-## Production path
-n8n for triggers/Slack approvals/weekly post; results to BigQuery; dashboard in the BI tool; 2 weeks shadow mode before go-live; one team first.
-
-## Limitations & next steps
-Synthetic data and images; 50-ad golden set; judge accuracy on real creatives unmeasured; no video; one rulebook per deployment; Postgres/Docker path untested in the build sandbox; demo auth is a role picker with signed tokens (no SSO); in-memory LLM cache.
-
-## Run locally
 ```bash
-make install && make images
-make test && make eval          # offline, no keys needed
-make dev                        # API on :8000 (SQLite by default); in another shell: cd frontend && npm run dev
+make install
 ```
-### Going live with Gemini
+
+```bash
+make test
+```
+
+```bash
+make eval
+```
+
+```bash
+make dev
+```
+
+`make dev` starts the API on port 8000 with SQLite; start the interface with `cd frontend && npm run dev`. `docker compose up --build` runs Postgres, the API and the interface together.
+
+To evaluate against Gemini:
+
 ```bash
 export LLM_PROVIDER=gemini GOOGLE_API_KEY=... MODEL_FAST=gemini-3.1-flash-lite MODEL_STRONG=gemini-3-flash-preview
-make eval            # real per-rule accuracy; paste the table into Results above
 ```
-Optional: `CASSETTE_MODE=record make eval` once, commit `seed/cassettes.json`, and CI can replay real responses with no key.
 
-Or `docker compose up --build` (Postgres + API + UI). Copy `.env.example` to `.env` for Gemini.
+```bash
+make eval
+```
 
-Roles (top-right selector): `creative_lead` (publish/rollback/evals), `reviewer` (approve/reject/override), `viewer`.
+Set `CASSETTE_MODE=record` to store the responses in `seed/cassettes.json` for replay in CI.
+
+Roles are selected in the sidebar: `creative_lead` (rules, evaluations, activity), `reviewer` (approve, send back, report), `viewer` (read only).
+
+## Mapping to the case-study answer
+
+| Step | Implementation |
+|---|---|
+| Written rules become typed rules with examples and sign-off | Rule compiler and versioned rulebooks |
+| Labelled trial ads and a baseline | 50-ad labelled set; baseline computed from labels |
+| Claims map to approved claims | Approved-claims list with code matching (H2) |
+| Code check, tone judge, rewrite or escalate | LangGraph review graph |
+| Human approval, logging, reporting, decision rule | Reviewer inbox, activity log, Impact page, weekly summary |
+| Safe hand-over of rule changes | Draft, test on labelled ads, verdict diff, publish, roll back |
+
+## Limitations
+
+- Labels were drafted with an AI assistant and require review by the team.
+- The Gemini key is on the free tier (20 requests per day for the strong model). When the quota is exhausted, ads are routed to a reviewer. Enable billing or set `MODEL_STRONG` to the fast model before production use.
+- Data is synthetic: 50 text ads and 15 simplified images. Accuracy on production creative and on video has not been measured.
+- Authentication is a demo role selector with signed tokens; production requires SSO. Schema migrations (Alembic) are not yet in place.
+- Proposed production path: Slack approvals and weekly reporting through n8n, results exported to the BI tool, two weeks in shadow mode with one team before go-live.

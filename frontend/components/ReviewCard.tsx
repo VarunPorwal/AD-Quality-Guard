@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Chip, Highlight } from "./Shell";
+import { Chip, Highlight, statusLabel } from "./Shell";
 import { useRuleNames } from "@/lib/rules";
 
 
@@ -25,7 +25,7 @@ export default function ReviewCard({ r, children }: { r: any; children?: React.R
           <h3 className="text-[24px] leading-tight">{state === "ok" ? (r.attempts > 0 ? "Fixed and ready to approve" : "Ready to approve") : state === "fix" ? `${failed.length} thing${failed.length > 1 ? "s" : ""} to fix` : "A person needs to look at this"}</h3>
           <p className="text-ink-mute text-[14.5px] mt-0.5">{incomplete ? (last.length ? `Only ${last.length} of the rules could be checked` : "The checks could not run") : failed.length === 0 ? `Passed all ${last.length} rules` : `${last.length - failed.length} of ${last.length} rules passed`}{r.attempts > 0 && ` · we suggested ${r.attempts} rewrite${r.attempts > 1 ? "s" : ""}`} · checked in {(r.latency_ms / 1000).toFixed(1)}s</p>
         </div>
-        <div className="flex gap-2 flex-wrap">{trace.includes("escalate_to_human") && <Chip tone="warn">Needs a person&apos;s judgement</Chip>}<Chip v={r.status}>{r.status === "AWAITING_APPROVAL" ? "Waiting for approval" : r.status.replace("_", " ").toLowerCase()}</Chip></div>
+        <div className="flex gap-2 flex-wrap">{trace.includes("escalate_to_human") && <Chip tone="warn">Needs a person&apos;s judgement</Chip>}<Chip v={r.status}>{statusLabel(r.status)}</Chip></div>
       </div>
       {(r.detail?.errors?.length ?? 0) > 0 && <div className="px-6 py-3 bg-bad-bg text-bad text-[13px]">{/quota|429|RESOURCE_EXHAUSTED/i.test(r.detail.errors.join(" ")) ? "The checker hit its daily usage limit before finishing, so this ad went to a person instead of passing." : "Some checks could not finish, so this ad went to a person instead of passing."}</div>}
       <div className="grid md:grid-cols-[1fr_1.1fr]">

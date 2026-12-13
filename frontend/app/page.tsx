@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Clock, Highlighter, PenLine, UserCheck } from "lucide-react";
 import { api } from "@/lib/api";
-import { Chip, Err } from "@/components/Shell";
+import { Chip, Err, statusLabel } from "@/components/Shell";
 import { useRuleNames } from "@/lib/rules";
 
 const PROMISES: [any, string][] = [[Clock, "Answers in about 10 seconds"], [Highlighter, "Exact words highlighted"], [PenLine, "Suggested rewrites"], [UserCheck, "A person always approves"]];
@@ -52,10 +52,10 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative w-screen left-1/2 -translate-x-1/2 overflow-hidden" style={{ background: "#E4D7C1" }}>
-        <div className="relative max-w-[1280px] mx-auto px-6 py-16 grid lg:grid-cols-[1.15fr_1fr] gap-12 items-center">
+      <section className="-mx-5 lg:-mx-10 px-5 lg:px-10" style={{ background: "#E4D7C1" }}>
+        <div className="py-14 grid xl:grid-cols-[1.15fr_1fr] gap-10 items-center">
           <div>
-            <h1 className="text-[52px] leading-[1.08]">Every ad, checked before it goes live.</h1>
+            <h1 className="text-[46px] leading-[1.08]">Every ad, checked before it goes live.</h1>
             <p className="text-[19px] text-ink-soft mt-4 max-w-xl">Paste your ad and get a clear answer in seconds: what passes, what breaks a rule, and a fix you can accept with one click.</p>
             {agree != null && <p className="mt-4 text-[16px] text-ink-soft">In testing, it agreed with our reviewers on <b className="text-ink">{Math.round(agree * 100)}%</b> of ads.</p>}
             <div className="mt-8 flex flex-wrap gap-3">
@@ -63,12 +63,12 @@ export default function Home() {
               {q.length > 0 && <Link href="/queue" className="btn-ghost !px-7 !py-3.5 !text-[16.5px] !bg-white/70">Review {q.length} waiting</Link>}
             </div>
           </div>
-          <div className="hidden lg:flex justify-end"><LastChecked r={last} /></div>
+          <div className="hidden xl:flex justify-end"><LastChecked r={last} /></div>
         </div>
       </section>
 
-      <section className="w-screen relative left-1/2 -translate-x-1/2 bg-navy text-white">
-        <div className="max-w-[1280px] mx-auto px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 bg-navy text-white">
+        <div className="py-4 grid grid-cols-2 md:grid-cols-4 gap-4">
           {PROMISES.map(([I, t]) => <div key={t} className="flex items-center justify-center gap-3 text-[16.5px]"><I size={22} strokeWidth={1.5} className="text-gold-light shrink-0" />{t}</div>)}
         </div>
       </section>
@@ -98,8 +98,8 @@ export default function Home() {
             <ul>{recent.map((r) => (
               <li key={r.id} className="border-t first:border-t-0 border-sand-200 px-6 py-3.5 flex items-center gap-4 justify-between">
                 <span className="font-medium text-[16px] truncate">{r.headline}</span>
-                <span className="flex gap-2 shrink-0"><Chip v={r.verdict}>{r.verdict === "PASS" ? (r.attempts > 0 ? "Passed after fix" : "Passed") : r.verdict === "FAIL" ? "Needs changes" : r.verdict ?? "—"}</Chip>
-                  <Chip v={r.status}>{r.status === "AWAITING_APPROVAL" ? "Waiting for approval" : r.status.replace("_", " ").toLowerCase()}</Chip></span>
+                <span className="flex gap-2 shrink-0">{r.verdict && <Chip v={r.verdict}>{r.verdict === "PASS" ? (r.attempts > 0 ? "Passed after fix" : "Passed") : "Needs changes"}</Chip>}
+                  <Chip v={r.status}>{statusLabel(r.status)}</Chip></span>
               </li>))}</ul>)}
         </div>
         <div className="card">

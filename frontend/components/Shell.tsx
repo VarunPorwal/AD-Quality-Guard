@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, Cloud } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, Cloud, FilePen, GitBranch, History, Home, Inbox, Target } from "lucide-react";
 import { api } from "@/lib/api";
 
-const NAV: [string, string][] = [["/overview", "Home"], ["/review", "Check an ad"], ["/queue", "Waiting for you"], ["/rulebook", "Rules"]];
-const ADMIN: [string, string][] = [["/dashboard", "Impact"], ["/evals", "Accuracy"], ["/activity", "Activity"], ["/workflow", "How it works"]];
+const NAV: [string, string, any][] = [["/overview", "Home", Home], ["/review", "Check an ad", FilePen], ["/queue", "Waiting for you", Inbox], ["/rulebook", "Rules", BookOpen]];
+const ADMIN: [string, string, any][] = [["/dashboard", "Impact", BarChart3], ["/evals", "Accuracy", Target], ["/activity", "Activity", History], ["/workflow", "How it works", GitBranch]];
 const ROLES: [string, string][] = [["creative_lead", "Creative lead"], ["reviewer", "Reviewer"], ["viewer", "Viewer"]];
 
 /** Wordmark: serif name with a small cloud, like a consumer sleep brand. */
@@ -26,74 +26,70 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { api("/queue").then((q: any[]) => setWaiting(q.length)).catch(() => setWaiting(null)); }, [path]);
   const isOn = (h: string) => (h === "/overview" ? path === "/" || path.startsWith(h) : path.startsWith(h));
   const href = (h: string) => (h === "/overview" ? "/" : h);
+  const item = ([h, l, I]: [string, string, any], small = false) => (
+    <Link key={h} href={href(h)} aria-current={isOn(h) ? "page" : undefined}
+      className={`group relative flex items-center gap-3 rounded-lg px-3 ${small ? "py-2 text-[14.5px]" : "py-2.5 text-[15.5px]"} font-medium transition ${isOn(h) ? "bg-white/10 text-white" : "text-white/70 hover:text-white hover:bg-white/5"}`}>
+      {isOn(h) && <i className="absolute -left-4 top-2 bottom-2 w-[3px] rounded-r bg-gold-light" />}
+      <I size={small ? 17 : 19} strokeWidth={1.7} className={isOn(h) ? "text-gold-light" : "text-white/55 group-hover:text-white/80"} />
+      <span className="flex-1">{l}</span>
+      {h === "/queue" && !!waiting && <span className="rounded-full bg-gold-light text-navy-900 text-[12px] font-bold min-w-[22px] text-center px-1.5 leading-[20px]">{waiting}</span>}
+    </Link>);
+  const roleSelect = (cls = "") => (
+    <select aria-label="Your role" className={`bg-transparent text-white text-[14px] rounded-lg px-2.5 py-2 border border-white/20 focus:outline-none hover:border-white/40 [color-scheme:dark] ${cls}`} value={role}
+      onChange={(e) => { localStorage.setItem("role", e.target.value); location.reload(); }}>
+      {ROLES.map(([r, l]) => <option key={r} value={r} className="bg-ink-nav">{l}</option>)}
+    </select>);
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden">
-      <header className="bg-ink-nav text-white sticky top-0 z-30">
-        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center gap-10">
-          <Link href="/" className="shrink-0" aria-label="Driftwell home"><Wordmark /></Link>
-          <nav className="flex gap-7 h-full items-stretch overflow-x-auto">
-            {NAV.map(([h, l]) => (
-              <Link key={h} href={href(h)} className={`flex items-center relative text-[16.5px] font-medium transition ${isOn(h) ? "text-white" : "text-white/75 hover:text-white"}`}>
-                {l}{h === "/queue" && !!waiting && <span className="ml-1.5 rounded-full bg-gold-light text-navy-900 text-[11.5px] font-bold px-1.5 leading-[18px]">{waiting}</span>}
-                {isOn(h) && <i className="absolute left-0 right-0 bottom-0 h-[3px] bg-gold-light" />}
-              </Link>))}
-          </nav>
-          <div className="ml-auto flex items-center gap-6 h-full">
-            {role === "creative_lead" && <div className="hidden lg:flex gap-5 h-full items-stretch">{ADMIN.map(([h, l]) => (
-              <Link key={h} href={h} className={`flex items-center relative text-[15px] transition ${isOn(h) ? "text-white" : "text-white/60 hover:text-white"}`}>{l}{isOn(h) && <i className="absolute left-0 right-0 bottom-0 h-[3px] bg-gold-light" />}</Link>))}</div>}
-            <select aria-label="Your role" className="bg-transparent text-white text-[14px] rounded-lg px-2.5 py-1.5 border border-white/25 focus:outline-none hover:border-white/50 [color-scheme:dark]" value={role}
-              onChange={(e) => { localStorage.setItem("role", e.target.value); location.reload(); }}>
-              {ROLES.map(([r, l]) => <option key={r} value={r} className="bg-ink-nav">{l}</option>)}
-            </select>
-          </div>
+    <div className="min-h-screen">
+      <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 w-[252px] bg-ink-nav text-white px-4 py-6 overflow-y-auto">
+        <Link href="/" className="px-2" aria-label="Driftwell home"><Wordmark /><div className="text-[12px] text-white/45 mt-1.5 tracking-[.08em] uppercase">Ad Quality Guard</div></Link>
+        <Link href="/review" className="btn-gold mt-7 w-full">New check <ArrowRight size={16} /></Link>
+        <nav className="mt-7 space-y-1">{NAV.map((n) => item(n))}</nav>
+        {role === "creative_lead" && <>
+          <div className="mt-8 mb-2 px-3 text-[12px] font-semibold uppercase tracking-[.12em] text-white/40">For leads</div>
+          <nav className="space-y-0.5">{ADMIN.map((n) => item(n, true))}</nav></>}
+        <div className="mt-auto pt-6 border-t border-white/10">
+          <label className="block px-1 text-[12px] text-white/45 mb-1.5">Signed in as</label>
+          {roleSelect("w-full")}
+          <p className="px-1 mt-4 text-[11.5px] leading-snug text-white/35">Driftwell Sleep is a fictional brand used for this demo.</p>
         </div>
+      </aside>
+      <header className="lg:hidden bg-ink-nav text-white sticky top-0 z-30">
+        <div className="px-4 h-14 flex items-center justify-between"><Link href="/"><Wordmark /></Link>{roleSelect()}</div>
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-2">{[...NAV, ...(role === "creative_lead" ? ADMIN : [])].map(([h, l]) => (
+          <Link key={h} href={href(h)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] ${isOn(h) ? "bg-white/15 text-white" : "text-white/70"}`}>{l}{h === "/queue" && waiting ? ` (${waiting})` : ""}</Link>))}</nav>
       </header>
-      <div className="bg-navy text-white">
-        <div className="max-w-[1280px] mx-auto px-6 py-2.5 text-center text-[16px] tracking-[.01em]">
-          {waiting ? <Link href="/queue" className="inline-flex items-center gap-2 hover:opacity-90">
-              <span className="uppercase font-medium">Waiting on you:</span><span className="font-bold text-gold-light">{waiting} ad{waiting > 1 ? "s" : ""} ready for a decision</span><ArrowRight size={16} /></Link>
-            : <span className="uppercase font-medium">Every ad checked <span className="text-gold-light font-bold">before</span> it goes live</span>}
-        </div>
+      <div className="lg:pl-[252px] min-h-screen flex flex-col">
+        {!!waiting && !path.startsWith("/queue") && (
+          <Link href="/queue" className="bg-navy text-white text-center text-[15px] py-2.5 px-8 hover:bg-navy-900 transition">
+            <span className="uppercase font-medium tracking-[.02em]">Waiting on you:</span> <span className="font-bold text-gold-light">{waiting} ad{waiting > 1 ? "s" : ""} ready for a decision</span> <ArrowRight size={15} className="inline -mt-0.5" />
+          </Link>)}
+        <main className="flex-1 px-5 lg:px-10 pb-16">{children}</main>
       </div>
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-6 pb-20">{children}</main>
-      <footer className="bg-ink-nav text-white">
-        <div className="max-w-[1280px] mx-auto px-6 pt-12 pb-8">
-          <div className="flex flex-wrap items-end justify-between gap-6 pb-8 border-b border-white/15">
-            <div><Wordmark /><p className="font-serif text-[26px] text-white/90 mt-3">Every ad, checked before it ships.</p></div>
-            <Link href="/review" className="btn-gold">Check an ad <ArrowRight size={16} /></Link>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-8 text-[14.5px]">
-            <div><div className="font-serif text-[19px] mb-3">Your work</div>{NAV.map(([h, l]) => <Link key={h} href={href(h)} className="block text-white/70 hover:text-white py-0.5">{l}</Link>)}</div>
-            <div><div className="font-serif text-[19px] mb-3">For leads</div>{ADMIN.map(([h, l]) => <Link key={h} href={h} className="block text-white/70 hover:text-white py-0.5">{l}</Link>)}</div>
-            <div className="col-span-2"><div className="font-serif text-[19px] mb-3">Our promise</div>
-              <p className="text-white/70 max-w-md">Clear rules are enforced automatically. Judgement calls are flagged with the exact words. Nothing goes live without a person&apos;s approval.</p></div>
-          </div>
-          <div className="pt-10 text-[13px] text-white/45">Driftwell Sleep is a fictional brand used for this demo.</div>
-        </div>
-      </footer>
     </div>
   );
 }
 
-/** Warm beige band that opens every page, with a serif title. Children sit in a white panel below the copy. */
+/** Warm beige band that opens every page, with a serif title. Spans the full content width. */
 export function PageHeader({ eyebrow, title, sub, action, children }: { eyebrow: string; title: string; sub?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   const clean = title.replace(/[*_]/g, "");
   return (
-    <section className="relative w-screen left-1/2 -translate-x-1/2 mb-10 overflow-hidden" style={{ background: "#E4D7C1" }}>
-      <div className="relative max-w-[1280px] mx-auto px-6 py-12">
-        <div className="flex items-end justify-between gap-6 flex-wrap">
-          <div>
-            <div className="eyebrow mb-3">{eyebrow}</div>
-            <h1 className="text-[42px] leading-[1.12] max-w-3xl">{clean}</h1>
-            {sub && <p className="text-ink-soft mt-3 max-w-2xl text-[18px] leading-relaxed">{sub}</p>}
-          </div>
-          {action}
+    <section className="-mx-5 lg:-mx-10 px-5 lg:px-10 mb-8 py-10" style={{ background: "#E4D7C1" }}>
+      <div className="flex items-end justify-between gap-6 flex-wrap">
+        <div>
+          <div className="eyebrow mb-2.5">{eyebrow}</div>
+          <h1 className="text-[38px] leading-[1.12] max-w-3xl">{clean}</h1>
+          {sub && <p className="text-ink-soft mt-2.5 max-w-2xl text-[17px] leading-relaxed">{sub}</p>}
         </div>
-        {children && <div className="mt-8 bg-white rounded-2xl shadow-soft overflow-hidden">{children}</div>}
+        {action}
       </div>
+      {children && <div className="mt-8 bg-white rounded-2xl shadow-soft overflow-hidden">{children}</div>}
     </section>
   );
 }
+
+/** Plain-English label for a review status. */
+export const statusLabel = (s: string) => ({ AWAITING_APPROVAL: "Waiting for approval", NEEDS_HUMAN: "Needs a person", APPROVED: "Approved", REJECTED: "Sent back", RUNNING: "Checking" } as Record<string, string>)[s] ?? s.toLowerCase();
 
 const TONE: Record<string, string> = {
   good: "bg-ok-bg text-ok", bad: "bg-bad-bg text-bad", warn: "bg-warn-bg text-warn", neutral: "bg-sand-200 text-ink-soft", info: "bg-mist-100 text-mist-700",
