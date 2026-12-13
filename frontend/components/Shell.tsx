@@ -15,8 +15,8 @@ const ROLES: [string, string][] = [["creative_lead", "Lead"], ["reviewer", "Revi
 function Mark() {
   return (
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="10" fill="#101B33" />
-      <circle cx="12.5" cy="17" r="5.5" fill="#E0EAFF" /><circle cx="19.5" cy="15" r="6.5" fill="#fff" /><circle cx="22" cy="19" r="4" fill="#4A72E8" />
+      <rect width="32" height="32" rx="10" fill="#2B2F44" />
+      <circle cx="12.5" cy="17" r="5.5" fill="#B8CBD8" /><circle cx="19.5" cy="15" r="6.5" fill="#fff" /><circle cx="22" cy="19" r="4" fill="#E0BE70" />
     </svg>
   );
 }
@@ -38,7 +38,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             const on = path.startsWith(h);
             return (
               <Link key={h} href={h} className={`flex items-center gap-3 rounded-xl px-3 py-2 transition ${on ? "bg-white shadow-soft text-ink font-medium" : "text-ink-soft hover:bg-white/70"}`}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={on ? "#3A5FD0" : "currentColor"} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={on ? "#B07F32" : "currentColor"} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
                 <span className="hidden sm:inline">{l}</span>
               </Link>
             );
@@ -67,7 +67,7 @@ export function PageHeader({ eyebrow, title, sub, action }: { eyebrow: string; t
 }
 
 const TONE: Record<string, string> = {
-  good: "bg-ok-bg text-ok", bad: "bg-bad-bg text-bad", warn: "bg-warn-bg text-warn", neutral: "bg-sand-200 text-ink-soft", info: "bg-cloud-100 text-cloud-700",
+  good: "bg-ok-bg text-ok", bad: "bg-bad-bg text-bad", warn: "bg-warn-bg text-warn", neutral: "bg-sand-200 text-ink-soft", info: "bg-mist-100 text-mist-700",
 };
 export const toneOf = (v?: string | null) =>
   ["pass", "PASS", "APPROVED", "ACTIVE", "ACCEPTED"].includes(v ?? "") ? "good"
@@ -77,7 +77,7 @@ export const toneOf = (v?: string | null) =>
 
 export function Chip({ v, tone, children }: { v?: string | null; tone?: string; children?: React.ReactNode }) {
   const t = tone ?? toneOf(v);
-  const dot = { good: "#1E7A58", bad: "#B2362E", warn: "#8F6310", info: "#3A5FD0", neutral: "#6F778A" }[t];
+  const dot = { good: "#1E7A58", bad: "#B2362E", warn: "#8F6310", info: "#3E5A70", neutral: "#6F778A" }[t];
   return <span className={`pill ${TONE[t]}`}><i className="w-1.5 h-1.5 rounded-full" style={{ background: dot }} />{children ?? v}</span>;
 }
 

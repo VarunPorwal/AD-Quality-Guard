@@ -24,7 +24,7 @@ export default function ReviewCard({ r }: { r: any }) {
         </div>
         <ol className="flex flex-wrap gap-1.5 mt-4">
           {STEPS.map(([k, l]) => { const ran = trace.includes(k); const err = trace.includes(k + ":ERROR");
-            return <li key={k} className={`text-[11.5px] px-2.5 py-1 rounded-full border ${err ? "border-bad/40 text-bad bg-bad-bg" : ran ? "border-cloud-100 bg-cloud-50 text-cloud-700" : "border-sand-200 text-ink-mute/70"}`}>{l}</li>; })}
+            return <li key={k} className={`text-[11.5px] px-2.5 py-1 rounded-full border ${err ? "border-bad/40 text-bad bg-bad-bg" : ran ? "border-mist-300 bg-mist-100 text-mist-700" : "border-sand-200 text-ink-mute/70"}`}>{l}</li>; })}
           {trace.includes("escalate_to_human") && <li className="text-[11.5px] px-2.5 py-1 rounded-full bg-warn-bg text-warn">Escalated to a person</li>}
         </ol>
       </div>

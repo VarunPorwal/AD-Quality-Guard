@@ -1,5 +1,5 @@
 """Provider-agnostic LLM interface: judge(...) -> (parsed, Usage)."""
-import hashlib, json, os, re
+import hashlib, json, os, re, threading
 from pathlib import Path
 from typing import Protocol, TypeVar
 from pydantic import BaseModel
@@ -31,7 +31,7 @@ class GeminiProvider:
         from google import genai
         self.types = __import__("google.genai.types", fromlist=["x"])
         self.client = genai.Client(api_key=s.google_api_key,
-                                   http_options={"timeout": s.llm_timeout_s * 1000})
+                                   http_options={"timeout": s.llm_timeout_s * 1000, "api_version": "v1beta"})
 
     def judge(self, *, task, model, schema, system, user, payload, image):
         t = self.types
@@ -43,7 +43,7 @@ class GeminiProvider:
                 model=model, contents=parts,
                 config=t.GenerateContentConfig(system_instruction=system, temperature=0,
                                                response_mime_type="application/json",
-                                               response_schema=schema, max_output_tokens=2048))
+                                               response_schema=schema, max_output_tokens=8192))
         except Exception as e:  # map SDK errors
             code = getattr(e, "code", None)
             if code == 429 or (isinstance(code, int) and code >= 500) or "timeout" in str(e).lower():
@@ -62,6 +62,7 @@ class CassetteProvider:
     def __init__(self, inner: Provider | None, path: str, mode: str):
         self.inner, self.path, self.mode = inner, Path(path), mode
         self.data = json.loads(self.path.read_text()) if self.path.exists() else {}
+        self.lock = threading.Lock()
 
     @staticmethod
     def key(task, model, system, user, image):
@@ -72,7 +73,7 @@ class CassetteProvider:
 
     def judge(self, *, task, model, schema, system, user, payload, image):
         k = self.key(task, model, system, user, image)
-        if self.mode == "replay":
+        if self.mode == "replay" or (self.mode == "record" and k in self.data):  # record resumes from existing entries
             if k not in self.data:
                 raise KeyError(f"cassette miss for {task}")
             rec = self.data[k]
@@ -80,8 +81,9 @@ class CassetteProvider:
             parsed, usage = self.inner.judge(task=task, model=model, schema=schema, system=system,
                                              user=user, payload=payload, image=image)
             rec = {"out": parsed.model_dump(), "usage": usage.model_dump()}
-            self.data[k] = rec
-            self.path.write_text(json.dumps(self.data))
+            with self.lock:
+                self.data[k] = rec
+                self.path.write_text(json.dumps(self.data))
         return schema.model_validate(rec["out"]), Usage(**rec["usage"])
 
 

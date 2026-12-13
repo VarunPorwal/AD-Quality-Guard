@@ -7,10 +7,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: cd backend && uv venv --python 3.12 && uv pip install -p .venv/bin/python -e ".[dev]"
-      - run: python3 -m pip install pillow && python3 seed/make_images.py
       - run: cd backend && .venv/bin/pytest -q
       # Eval gate (offline mock provider): hard false passes = 0, agreement >= 85%, no rule recall drop > 10pts vs baseline
       - run: cd backend && .venv/bin/python -m app.evals.cli
+      # Same gate on recorded real Gemini responses (no API key needed)
+      - run: cd backend && .venv/bin/python -m app.evals.cli
+        env:
+          LLM_PROVIDER: gemini
+          CASSETTE_MODE: replay
+          GOOGLE_API_KEY: unused
+          MODEL_FAST: gemini-3.1-flash-lite
+          MODEL_STRONG: gemini-3-flash-preview
   frontend:
     runs-on: ubuntu-latest
     steps:

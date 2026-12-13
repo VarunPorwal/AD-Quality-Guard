@@ -45,7 +45,7 @@ This project is the working version of my Phase 1 case-study answer for Puffy (A
 **Non-goals (v1)**
 - Real ad-platform integrations (Meta/Google Ads), video ads, multi-tenant, SSO.
 - Generating ads from scratch (the system reviews and repairs copy; it doesn't replace copywriters).
-- Using any real brand's assets. All seed data uses a fictional brand: **Driftwell Sleep**.
+- Using any real brand's logos, photos or trademarked assets. Seed data uses the fictional brand **Driftwell Sleep**. The UI *theme* is deliberately inspired by Puffy's public visual identity: cream backgrounds (#FAF6EF), deep slate-navy ink (#2B2F44), warm gold accent (#E0BE70 / #C79344), soft blue-grey (#B8CBD8), serif display headings, calm and friendly tone.
 
 ---
 
@@ -100,7 +100,7 @@ This project is the working version of my Phase 1 case-study answer for Puffy (A
 
 **Stack**
 - Backend: Python 3.12, FastAPI, Pydantic v2, LangGraph (+ Postgres checkpointer), SQLAlchemy/psycopg, tenacity (retries).
-- LLM: **provider-agnostic client** (`app/llm/provider.py`) with one interface: `judge(schema, messages, image?) -> (parsed, usage)`. Default provider **Google Gemini** via the official `google-genai` SDK, using native structured output (`response_schema` from Pydantic) and native image input. Model IDs from env: `LLM_PROVIDER=gemini`, `MODEL_FAST` (a Gemini Flash model), `MODEL_STRONG` (a Gemini Pro model, vision-capable). Temperature 0. An Anthropic/OpenAI adapter can be added behind the same interface without touching the graph.
+- LLM: **provider-agnostic client** (`app/llm/provider.py`) with one interface: `judge(schema, messages, image?) -> (parsed, usage)`. Default provider **Google Gemini** via the official `google-genai` SDK, using native structured output (`response_schema` from Pydantic) and native image input. Model IDs from env: `LLM_PROVIDER=gemini`, `MODEL_FAST` (a Gemini Flash model; built with `gemini-3.1-flash-lite`), `MODEL_STRONG` (a vision-capable Gemini model; built with `gemini-3-flash-preview` because the key had no Pro quota). Temperature 0. An Anthropic/OpenAI adapter can be added behind the same interface without touching the graph.
 - Pricing table per model in config (`MODEL_PRICES`) so cost per ad is computed from token usage, whichever provider is used.
 - DB: Postgres (Neon in prod, Docker locally).
 - Frontend: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui.
@@ -386,7 +386,7 @@ GET  /health
 4. **Evals** — latest run: overall agreement, kappa, hard false passes (big number, must be 0), per-rule table, disagreements list, run history chart; candidate labels from overrides.
 5. **Dashboard** — impact metrics vs baseline, decision-rule status, weekly summary.
 
-Design: clean, minimal, readable; neutral palette; no clutter. It should look like an internal tool a team would actually use.
+Design: premium, calm, readable; Puffy-inspired palette (see Non-goals for exact colours); left sidebar nav, serif headings, soft shadows, no clutter. It should look like an internal tool a team would actually use.
 
 ---
 

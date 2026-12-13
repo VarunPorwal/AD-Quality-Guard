@@ -1,0 +1,202 @@
+{
+ "metrics": {
+  "n_ads": 50,
+  "verdict_agreement": 0.92,
+  "kappa": 0.84375,
+  "hard_false_passes": 0,
+  "ad_false_passes": 0,
+  "cost_per_ad_usd": 0.000276142,
+  "latency_p50_ms": 2,
+  "latency_p95_ms": 34618,
+  "escalation_rate_strong": 0.26,
+  "errors": 3,
+  "rules_hash": "d48108c1ad92e5f4",
+  "baseline": {
+   "first_pass_rate": 0.36,
+   "avg_revision_rounds": 0.64
+  },
+  "provider": "gemini"
+ },
+ "per_rule": {
+  "H1": {
+   "tp": 4,
+   "fp": 0,
+   "fn": 0,
+   "tn": 43,
+   "unsure": 0,
+   "n": 47,
+   "kind": "hard",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "H2": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 44,
+   "unsure": 0,
+   "n": 47,
+   "kind": "hard",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "H3": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 44,
+   "unsure": 0,
+   "n": 47,
+   "kind": "hard",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "H4": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 45,
+   "unsure": 0,
+   "n": 47,
+   "kind": "hard",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "H5": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 44,
+   "unsure": 0,
+   "n": 47,
+   "kind": "hard",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "H6": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 44,
+   "unsure": 0,
+   "n": 47,
+   "kind": "hard",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "H7": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 45,
+   "unsure": 0,
+   "n": 47,
+   "kind": "hard",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "H8": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 45,
+   "unsure": 0,
+   "n": 47,
+   "kind": "hard",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "S1": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 44,
+   "unsure": 0,
+   "n": 47,
+   "kind": "soft",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "S2": {
+   "tp": 2,
+   "fp": 3,
+   "fn": 0,
+   "tn": 42,
+   "unsure": 0,
+   "n": 47,
+   "kind": "soft",
+   "precision": 0.4,
+   "recall": 1.0,
+   "agreement": 0.9361702127659575
+  },
+  "S3": {
+   "tp": 1,
+   "fp": 7,
+   "fn": 1,
+   "tn": 37,
+   "unsure": 1,
+   "n": 47,
+   "kind": "soft",
+   "precision": 0.125,
+   "recall": 0.3333333333333333,
+   "agreement": 0.8085106382978723
+  },
+  "S4": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 46,
+   "unsure": 0,
+   "n": 47,
+   "kind": "soft",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "V1": {
+   "tp": 4,
+   "fp": 0,
+   "fn": 0,
+   "tn": 8,
+   "unsure": 0,
+   "n": 12,
+   "kind": "visual",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "V2": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 9,
+   "unsure": 0,
+   "n": 12,
+   "kind": "visual",
+   "precision": 1.0,
+   "recall": 1.0,
+   "agreement": 1.0
+  },
+  "V3": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 12,
+   "unsure": 0,
+   "n": 12,
+   "kind": "visual",
+   "precision": null,
+   "recall": null,
+   "agreement": 1.0
+  }
+ }
+}

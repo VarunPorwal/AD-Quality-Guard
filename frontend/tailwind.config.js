@@ -3,9 +3,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        sand: { 50: "#FBFAF7", 100: "#F5F2EB", 200: "#ECE7DC", 300: "#DDD6C6" },
-        ink: { DEFAULT: "#101B33", soft: "#3A4660", mute: "#6F778A" },
-        cloud: { 50: "#EFF4FF", 100: "#E0EAFF", 500: "#4A72E8", 600: "#3A5FD0", 700: "#2E4CA8" },
+        sand: { 50: "#FDFBF7", 100: "#FAF6EF", 200: "#EBEAE7", 300: "#D5D2CC" },
+        ink: { DEFAULT: "#2B2F44", soft: "#4D526A", mute: "#7A7F93" },
+        cloud: { 50: "#FBF4E3", 100: "#F4E6BF", 500: "#C79344", 600: "#B07F32", 700: "#8A6B2F" },
+      mist: { 100: "#E4ECF2", 300: "#B8CBD8", 700: "#3E5A70" },
         ok: { DEFAULT: "#1E7A58", bg: "#E5F3EC" },
         bad: { DEFAULT: "#B2362E", bg: "#FAE9E7" },
         warn: { DEFAULT: "#8F6310", bg: "#FAF0D9" },

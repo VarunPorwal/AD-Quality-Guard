@@ -228,6 +228,8 @@ def build_graph(deps, router: LLMRouter, s: Settings, *, mode: Literal["live", "
         by = {j.rule_id: j for j in cr.parsed.rules}; res = []
         for r in vis:
             j = by.get(r.id)
+            if j and j.verdict == "fail" and not j.evidence and j.reason:
+                j = j.model_copy(update={"evidence": j.reason})  # vision evidence is a description; fall back to the stated reason
             if not j or (j.verdict == "fail" and not j.evidence):
                 res.append(RuleResult(rule_id=r.id, verdict="unsure", confidence=0.0, reason="no usable vision verdict",
                                       model=cr.model, source="strong"))

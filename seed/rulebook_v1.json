@@ -242,7 +242,7 @@
   "kind": "soft",
   "check": "llm_rubric",
   "params": {},
-  "rubric": "PASS if the first sentence states a benefit to the customer. FAIL if it opens with company self-talk or features without a benefit.",
+  "rubric": "PASS if the headline or first sentence mentions something the customer gains or experiences (comfort, better sleep, savings, convenience, a feature that clearly implies a benefit). A discount or product-feature opener is fine. FAIL only if it opens with company self-description (who we are, introductions, welcomes) and gives the customer no outcome.",
   "severity": "block",
   "examples": [
    {
@@ -326,7 +326,7 @@
   "params": {
    "requires_image": false
   },
-  "rubric": "PASS if a mattress or bed is clearly visible and prominent.",
+  "rubric": "PASS if a mattress or bed (simplified illustration is fine) is clearly visible and prominent.",
   "severity": "block",
   "examples": [
    {

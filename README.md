@@ -9,19 +9,22 @@ A rule-enforcing ad review system the creative team can run themselves. Fictiona
 ## The problem
 A creative team shares trial ads and written brand rules, and cannot rely on an AI agent to follow them. The goal is a workflow the team operates alone and that measurably improves ad quality.
 
-## Results (latest eval - read the caveat)
-`make eval` on the 50-ad golden set, **mock provider** (offline heuristic stand-in, *not a language model*):
+## Results (live Gemini, latest recorded run)
+`make eval` on the 50-ad golden set with `gemini-3.1-flash-lite` (fast) and `gemini-3-flash-preview` (strong/vision):
 
 | Metric | Value |
 |---|---|
 | Hard-rule false passes | **0** |
-| Verdict agreement / kappa | 100% / 1.00 |
-| Weakest rule | S4 (precision 50%: one false fail, g26) |
-| Cost per ad / p95 latency | $0.0005 / ~0.2 s (mock) |
+| Verdict agreement / Cohen's kappa | 92% / 0.84 |
+| Hard rules H1-H8 | 100% precision and recall |
+| Visual rules V1-V3 | 100% on the ads that completed |
+| Weakest rules | **S3 plain language** (recall 33%, precision 12%) and **S2 lead with benefit** (precision 40%) |
+| Cost per ad / p95 latency | ~$0.0003 / ~10 s (rate-limited free key) |
+| Failed closed | 3 ads (V3 vision calls hit the key's quota -> routed to a person, as designed) |
 
-**These numbers prove the pipeline, gate and metrics work. They say nothing about Gemini.** The mock was written against this dataset's style, so 100% is expected. To get real numbers: set `LLM_PROVIDER=gemini`, `GOOGLE_API_KEY`, `MODEL_FAST`, `MODEL_STRONG`, then run `make eval` and replace this table. Targets for the real run: p95 < 12 s, < $0.02/ad, hard false passes = 0.
+Honest reading: code-enforced rules are perfect; the soft-tone judge is the weak spot. It over-flags S3 on ads that already fail a hard rule (e.g. medical claims called "hype"), and missed the prompt-injection ad on S3 (the ad still FAILs overall via H2). Next cycle: clarify S3's rubric in the Rulebook page, test the diff, publish. Mock-provider numbers (offline, 100%) are kept only for CI and demos.
 
-**Golden-set labels were drafted by an AI assistant and must be reviewed and owned by a human before you trust any metric** (PRD §12.2: the judge is never graded against its own answers). Edit `seed/golden_set.jsonl`; the deterministic checks and mock are never used to generate labels.
+CI replays these recorded responses (`seed/cassettes.json`), so the gate runs without an API key. The golden-set labels were drafted by an AI assistant and must be reviewed by a human before the numbers are trusted.
 
 ## How it maps to the case-study answer
 | # | Case-study row | Implemented as |
@@ -63,7 +66,7 @@ make dev                        # API on :8000 (SQLite by default); in another s
 ```
 ### Going live with Gemini
 ```bash
-export LLM_PROVIDER=gemini GOOGLE_API_KEY=... MODEL_FAST=gemini-2.5-flash MODEL_STRONG=gemini-2.5-pro
+export LLM_PROVIDER=gemini GOOGLE_API_KEY=... MODEL_FAST=gemini-3.1-flash-lite MODEL_STRONG=gemini-3-flash-preview
 make eval            # real per-rule accuracy; paste the table into Results above
 ```
 Optional: `CASSETTE_MODE=record make eval` once, commit `seed/cassettes.json`, and CI can replay real responses with no key.

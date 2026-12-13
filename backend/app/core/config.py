@@ -15,7 +15,11 @@ class Settings(BaseSettings):
     model_strong: str = "mock-strong"
     # USD per 1M tokens: {"model": [input, output]}
     model_prices: dict = {"mock-fast": [0.10, 0.40], "mock-strong": [1.25, 5.00],
-                          "gemini-2.5-flash": [0.30, 2.50], "gemini-2.5-pro": [1.25, 10.0]}
+                          "gemini-2.5-flash": [0.30, 2.50], "gemini-2.5-pro": [1.25, 10.0],
+                          # approximate list prices; verify against current Google pricing
+                          "gemini-3.1-flash-lite": [0.10, 0.40], "gemini-3-flash-preview": [0.50, 3.00]}
+    llm_max_attempts: int = 3
+    llm_retry_max_wait: float = 8
     max_rewrites: int = 2
     max_cost_per_review_usd: float = 0.05
     llm_timeout_s: int = 30

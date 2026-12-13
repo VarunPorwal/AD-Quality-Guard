@@ -3,13 +3,13 @@
   html { @apply bg-sand-100; }
   body { @apply bg-sand-100 text-ink font-sans antialiased text-[14px] leading-relaxed; font-feature-settings: "tnum", "cv11"; }
   h1, h2, h3 { @apply font-display tracking-tight; }
-  ::selection { background: #E0EAFF; }
+  ::selection { background: #F4E6BF; }
 }
 @layer components {
   .card { @apply bg-white border border-sand-200 rounded-2xl p-5 shadow-soft; }
   .card-flat { @apply bg-sand-50 border border-sand-200 rounded-xl p-4; }
   .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium bg-ink text-white transition hover:bg-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-cloud-500 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed; }
-  .btn-accent { @apply btn bg-cloud-600 hover:bg-cloud-700; }
+  .btn-accent { @apply btn bg-[#E0BE70] text-ink hover:bg-[#D6AE55]; }
   .btn-ghost { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium bg-white text-ink border border-sand-300 transition hover:bg-sand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-cloud-500 disabled:opacity-40 disabled:cursor-not-allowed; }
   .input { @apply w-full bg-white border border-sand-300 rounded-xl px-3 py-2 text-[14px] placeholder:text-ink-mute/70 transition focus:outline-none focus:border-cloud-500 focus:ring-4 focus:ring-cloud-100; }
   .label { @apply block text-[11px] font-semibold uppercase tracking-[.08em] text-ink-mute mb-1.5; }

@@ -39,8 +39,8 @@ class LLMRouter:
             return CallResult(parsed, usage, 0.0, model, True, 0)
         t0 = time.time()
 
-        @retry(retry=retry_if_exception_type(TransientLLMError), stop=stop_after_attempt(3),
-               wait=wait_random_exponential(multiplier=0.5, max=8), reraise=True)
+        @retry(retry=retry_if_exception_type(TransientLLMError), stop=stop_after_attempt(self.s.llm_max_attempts),
+               wait=wait_random_exponential(multiplier=0.5, max=self.s.llm_retry_max_wait), reraise=True)
         def once(u: str):
             return self.p.judge(task=f"{task}_{tier}" if task == "text" else task, model=model, schema=schema,
                                 system=system, user=u, payload=payload, image=image)

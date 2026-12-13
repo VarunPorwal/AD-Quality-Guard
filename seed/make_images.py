@@ -12,7 +12,11 @@ def make(path, logo=True, mattress=True, text_frac=0.05):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     if mattress:
-        d.rounded_rectangle((150, 170, 450, 330), 20, fill=BEIGE)
+        d.rectangle((135, 150, 465, 215), fill=(120, 96, 72))                      # headboard
+        d.rounded_rectangle((150, 170, 450, 330), 20, fill=BEIGE)                  # mattress
+        d.ellipse((170, 172, 260, 205), fill=(255, 255, 255)); d.ellipse((290, 172, 380, 205), fill=(255, 255, 255))  # pillows
+        d.line((165, 285, 435, 285), fill=(200, 188, 164), width=3)                # side seam
+        d.rectangle((150, 330, 166, 352), fill=(120, 96, 72)); d.rectangle((434, 330, 450, 352), fill=(120, 96, 72))  # legs
     if logo:
         d.rectangle((W - 70, H - 70, W - 20, H - 20), fill=TEAL)
     target = int(W * H * text_frac)
