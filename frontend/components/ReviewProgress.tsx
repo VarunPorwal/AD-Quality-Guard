@@ -17,7 +17,7 @@ const stepOf = (node: string) => STEPS.find((s) => s.nodes.includes(node))?.key;
 /** Fold one streamed event into the progress state. */
 export function applyEvent(p: Progress, e: any): Progress {
   if (e.started) return { ...p, hasImage: !!e.has_image };
-  if (e.done) return { ...p, finished: true };
+  if (e.done) return { ...p, finished: true, ms: e.review?.latency_ms ?? p.ms };  // same time as the result card
   if (!e.step) return p;
   const n: Progress = { ...p, ms: e.ms ?? p.ms, lastStep: e.step };
   if (e.error) return { ...n, error: stepOf(e.step) ?? e.step };
