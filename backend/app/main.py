@@ -1,9 +1,11 @@
 import json, logging
+from urllib.parse import parse_qs
 from contextlib import asynccontextmanager
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
 from pydantic import BaseModel
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
@@ -13,10 +15,13 @@ from app.core import auth
 from app.core.config import Settings, get_settings
 from app.core.logging import setup
 from app.graph.build import build_graph
+from app.integrations.clients import verify_slack
+from app.integrations.hub import Hub, checkad_view
 from app.llm.provider import build_provider
 from app.llm.router import LLMRouter
 
 log = logging.getLogger("aqg")
+ROLE_NAME = {"creative_lead": "Lead", "reviewer": "Reviewer", "viewer": "Viewer"}
 MAX_IMG = 5 * 1024 * 1024
 
 
@@ -31,6 +36,7 @@ class Ctx:
         self.graph = build_graph(self, self.router, settings, mode="live", checkpointer=self.checkpointer)
         with self.Session() as s:
             svc.seed(s, settings)
+        self.hub = Hub(self)
 
     def _checkpointer(self):
         if self.settings.database_url.startswith("postgres"):
@@ -67,7 +73,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app):
-        setup(); app.state.ctx = Ctx(cfg); yield
+        setup(); app.state.ctx = Ctx(cfg); app.state.ctx.hub.start_poller(); yield; app.state.ctx.hub.stop()
 
     app = FastAPI(title="Ad Quality Guard", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -148,7 +154,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # ---------------- reviews
     @app.post("/reviews")
-    async def reviews_create(headline: str = Form(...), primary_text: str = Form(...), cta: str = Form(...),
+    async def reviews_create(bg: BackgroundTasks, headline: str = Form(...), primary_text: str = Form(...), cta: str = Form(...),
                              has_promo: bool = Form(False), image: UploadFile | None = File(None),
                              s: Session = Depends(session), role=Depends(auth.require(*auth.ANY))):
         data = None
@@ -156,7 +162,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             data = await image.read()
             if image.content_type not in ("image/png", "image/jpeg") or len(data) > MAX_IMG:
                 raise HTTPException(422, "image must be PNG/JPG and <= 5MB")
-        return svc.review_view(s, svc.create_review(ctx(), s, headline, primary_text, cta, has_promo, data, role))
+        view = svc.review_view(s, svc.create_review(ctx(), s, headline, primary_text, cta, has_promo, data, role))
+        if ctx().hub.slack:
+            bg.add_task(ctx().hub.after_review, view["id"], "website", ROLE_NAME.get(role, role))
+        return view
 
     @app.post("/reviews/stream")
     async def reviews_stream(headline: str = Form(...), primary_text: str = Form(...), cta: str = Form(...),
@@ -169,16 +178,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if image.content_type not in ("image/png", "image/jpeg") or len(data) > MAX_IMG:
                 raise HTTPException(422, "image must be PNG/JPG and <= 5MB")
 
+        done: dict = {}
+
         def events():
             with ctx().Session() as s:  # own session: it must outlive the request handler
                 rev, state = svc.start_review(s, headline, primary_text, cta, has_promo, data, role)
+                done["id"] = rev.id
                 yield json.dumps({"started": rev.id, "has_image": data is not None}) + "\n"
                 for ev in svc.run_review(ctx(), s, rev, state):
                     yield json.dumps(ev) + "\n"
                 s.refresh(rev)
                 yield json.dumps({"done": True, "review": jsonable_encoder(svc.review_view(s, rev))}) + "\n"
 
-        return StreamingResponse(events(), media_type="application/x-ndjson",
+        def announce():
+            if ctx().hub.slack and done.get("id"):
+                ctx().hub.after_review(done["id"], "website", ROLE_NAME.get(role, role))
+
+        return StreamingResponse(events(), media_type="application/x-ndjson", background=BackgroundTask(announce),
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @app.get("/approved")
@@ -206,9 +222,64 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         reason: str | None = None
 
     @app.post("/reviews/{rid}/decision")
-    def reviews_decide(rid: str, d: Decision, s: Session = Depends(session), role=Depends(auth.require(*auth.APPROVER)),
+    def reviews_decide(rid: str, d: Decision, bg: BackgroundTasks, s: Session = Depends(session), role=Depends(auth.require(*auth.APPROVER)),
                        idempotency_key: str | None = Header(default=None)):
-        return svc.idempotent(s, idempotency_key, lambda: svc.decide(ctx(), s, rid, d.action, d.rule_key, d.reason, role, idempotency_key))
+        out = svc.idempotent(s, idempotency_key, lambda: svc.decide(ctx(), s, rid, d.action, d.rule_key, d.reason, role, idempotency_key))
+        bg.add_task(ctx().hub.after_decision, rid)
+        return out
+
+    # ---------------- integrations (Slack, Google Sheets)
+    async def slack_body(request: Request) -> dict:
+        body = await request.body()
+        secret = cfg.slack_signing_secret
+        if not secret:
+            raise HTTPException(503, "slack is not configured")
+        if not verify_slack(secret, request.headers.get("x-slack-request-timestamp", ""), body,
+                            request.headers.get("x-slack-signature", "")):
+            raise HTTPException(401, "bad slack signature")
+        return {k: v[0] for k, v in parse_qs(body.decode()).items()}
+
+    @app.post("/integrations/slack/commands")
+    async def slack_command(request: Request):
+        form = await slack_body(request)
+        hub = ctx().hub
+        if not hub.slack:
+            return {"response_type": "ephemeral", "text": "Ad Quality Guard is not connected to Slack yet."}
+        hub.slack.open_view(form.get("trigger_id", ""), checkad_view(form.get("channel_id", "")))
+        return Response(status_code=200)
+
+    @app.post("/integrations/slack/interactions")
+    async def slack_interaction(request: Request, bg: BackgroundTasks):
+        p = json.loads((await slack_body(request)).get("payload", "{}"))
+        hub, user = ctx().hub, (p.get("user") or {}).get("id", "")
+        if p.get("type") == "view_submission" and p.get("view", {}).get("callback_id") == "aqg_check":
+            vals = p["view"]["state"]["values"]
+            get = lambda b: ((vals.get(b) or {}).get("v") or {})
+            fields = {"headline": (get("headline").get("value") or "").strip(),
+                      "primary_text": (get("primary_text").get("value") or "").strip(),
+                      "cta": (get("cta").get("value") or "Shop now").strip(),
+                      "has_promo": bool(get("promo").get("selected_options"))}
+            if not fields["headline"] or not fields["primary_text"]:
+                return {"response_action": "errors", "errors": {"headline": "Headline and primary text are both needed."}}
+            bg.add_task(hub.check_from_slack, fields, user)
+            return Response(status_code=200)
+        if p.get("type") == "block_actions":
+            for a in p.get("actions", []):
+                action = {"aqg_approve": "APPROVE", "aqg_reject": "REJECT"}.get(a.get("action_id"))
+                if action:
+                    bg.add_task(hub.decide_from_slack, a.get("value", ""), action, user, p.get("response_url"))
+        return Response(status_code=200)
+
+    @app.get("/integrations/status")
+    def integrations_status(_=Depends(auth.require(*auth.ANY))):
+        return ctx().hub.status()
+
+    @app.post("/integrations/sheets/sync")
+    def sheets_sync(bg: BackgroundTasks, _=Depends(auth.require(*auth.APPROVER))):
+        if not ctx().hub.sheets:
+            raise HTTPException(503, "google sheets is not configured")
+        bg.add_task(ctx().hub.sync_sheet)
+        return {"started": True}
 
     @app.get("/queue")
     def queue(s: Session = Depends(session), _=Depends(auth.require(*auth.ANY))):

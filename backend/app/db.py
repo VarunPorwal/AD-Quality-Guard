@@ -185,6 +185,17 @@ class WeeklyReport(Base):
     stats: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
+class IntegrationLink(Base):
+    """Where a review lives outside the app: its Slack message and its Google Sheet row."""
+    __tablename__ = "integration_links"
+    review_id: Mapped[str] = mapped_column(ForeignKey("reviews.id"), primary_key=True)
+    source: Mapped[str] = mapped_column(String(20), default="website")  # website|slack|sheet
+    slack_channel: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    slack_ts: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    submitted_by: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    in_sheet: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 def make_engine(url: str):
     if url.startswith("sqlite"):
         kw = {"connect_args": {"check_same_thread": False}}

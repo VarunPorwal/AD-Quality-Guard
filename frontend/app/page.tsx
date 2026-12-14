@@ -5,6 +5,7 @@ import { ArrowRight, Clock, Highlighter, PenLine, UserCheck } from "lucide-react
 import { api } from "@/lib/api";
 import { Chip, Err, statusLabel } from "@/components/Shell";
 import { useRuleNames } from "@/lib/rules";
+import ConnectedApps from "@/components/ConnectedApps";
 
 const PROMISES: [any, string][] = [[Clock, "Answers in about 10 seconds"], [Highlighter, "Exact words highlighted"], [PenLine, "Suggested rewrites"], [UserCheck, "A person always approves"]];
 
@@ -90,6 +91,8 @@ export default function Home() {
             </Link>))}
         </div>
       </section>
+
+      <ConnectedApps />
 
       <section className="grid lg:grid-cols-[1.6fr_1fr] gap-5 mt-12 items-start">
         <div className="card !p-0 overflow-hidden">

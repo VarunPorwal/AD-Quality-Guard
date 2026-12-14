@@ -34,6 +34,15 @@ class Settings(BaseSettings):
     prompts_dir: str = str(ROOT / "prompts")
     langfuse_public_key: str = ""
     eval_concurrency: int = 5
+    # integrations (all optional; each is off until its settings are present)
+    app_url: str = "https://ad-quality-guard.vercel.app"
+    slack_bot_token: str = ""
+    slack_signing_secret: str = ""
+    slack_channel_id: str = ""
+    google_sheet_id: str = ""
+    google_service_account_file: str = "/etc/secrets/google-service-account.json"
+    google_service_account_json: str = ""  # alternative to the file: the key file's contents
+    sheets_poll_seconds: int = 20
 
 
 @lru_cache
