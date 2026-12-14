@@ -2,7 +2,7 @@
 
 Length 1:47, 1920x1080. Voiceover generated with the open Kokoro model (voice af_heart); captions burned in.
 
-The website scenes are live recordings of the production app. The Slack and Google Sheets scenes are animated panels built from the data of a real run (row 2 of the sheet, review 8984f6b7de25), not screen recordings.
+The website scenes are live recordings of the production app. The Google Sheets and Slack scenes use real screenshots of the connected sheet, the `/checkad` form and a bot message, with zooms and highlights added. Two short animated panels built from a real run (row 2 of the sheet, review 8984f6b7de25) show a row being picked up and the sheet, website and activity log updating together.
 
 ## Title
 
