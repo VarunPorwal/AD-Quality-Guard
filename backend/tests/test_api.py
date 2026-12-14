@@ -133,3 +133,6 @@ def test_review_stream_with_rewrite_matches_plain_endpoint(c):
     steps = [e["step"] for e in ev if "step" in e]
     assert steps.count("rewrite") == streamed["attempts"]
     assert steps.count("deterministic_checks") == streamed["attempts"] + 1  # every fix is re-checked from the start
+    det = [e for e in ev if e.get("step") == "deterministic_checks"]
+    assert det[0]["checked"] > 0 and det[0]["issues"] >= 1       # the original breaks a brand rule
+    assert det[-1]["issues"] == 0                                  # the fix passes them all

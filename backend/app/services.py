@@ -286,8 +286,16 @@ def run_review(ctx, s: Session, rev: db.Review, state: dict):
                 if node.startswith("__"):
                     continue
                 out = out or {}
-                yield {"step": node, "attempt": out.get("attempt"), "error": bool(out.get("failed")),
-                       "ms": int((time.time() - t0) * 1000)}
+                ev = {"step": node, "attempt": out.get("attempt"), "error": bool(out.get("failed")),
+                      "ms": int((time.time() - t0) * 1000)}
+                res = out.get({"deterministic_checks": "det_results", "text_judge_fast": "text_results",
+                               "text_judge_strong": "text_results", "vision_judge": "vision_results"}.get(node, ""))
+                if res is not None:  # what this step found, for the live view
+                    real = [r for r in res if r.get("reason") != "no image supplied"]
+                    ev["checked"] = len(real)
+                    ev["issues"] = sum(1 for r in real if r.get("verdict") == "fail")
+                    ev["unsure"] = sum(1 for r in real if r.get("verdict") == "unsure")
+                yield ev
         sync_review(s, rev, ctx.graph, cfg, int((time.time() - t0) * 1000))
     except Exception as e:  # fail closed
         rev.status, rev.escalated, rev.detail = "NEEDS_HUMAN", True, {"errors": [f"graph: {e}"]}
