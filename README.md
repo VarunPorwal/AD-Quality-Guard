@@ -19,7 +19,7 @@ The creative team works from written brand rules and a set of trial ads, and a g
 
 ## Results
 
-Evaluation on 50 labelled ads using `gemini-3.1-flash-lite` (default) and `gemini-3-flash-preview` (second opinion, images, rewrites). The responses are recorded and replayed in CI, so the same result is re-verified on every push.
+Evaluation on 50 labelled ads using `gemini-3.1-flash-lite` (default) and `gemini-3-flash-preview` (second opinion, images). Suggested fixes use the fast model and are not part of this evaluation. The responses are recorded and replayed in CI, so the same result is re-verified on every push.
 
 | Metric | Result |
 |---|---|
@@ -59,7 +59,7 @@ Precision and recall are measured on the "fail" class. n/a: no ad in the set fai
 
 - The rules enforced in code are exact. The weakness is the tone judge: S3 and S2 over-flag ads that already fail a hard rule. Overall verdicts remain correct because the hard rule decides, but the extra flags add noise for reviewers. The next step is to tighten the S3 rubric through the rule-change process below and re-measure.
 - Production volume is too low to judge impact yet (6 live checks). The decision rule on the Impact page reports "collecting data".
-- Live checks that need a rewrite take longer (median 17.8 s across the 6 production checks): each rewrite is a full second pass, and the API runs on a free tier that sleeps when idle.
+- Live checks that need a rewrite take longer: each rewrite is a full second pass, and the API runs on a free tier that sleeps when idle. Rewrites were moved to the fast model with low thinking after a 42 s check was observed with the strong model.
 - The labels in `seed/golden_set.jsonl` were drafted with an AI assistant and must be reviewed by the team before these figures are used for a go-live decision.
 
 ## Review pipeline
@@ -84,7 +84,7 @@ flowchart LR
 | Every model failure cites evidence | A "fail" must quote an exact substring of the ad, otherwise it is downgraded to "unsure" | `test_evidence_downgrade`, `test_h1_evidence_is_substring` |
 | Claims are matched in code | Model-extracted claims are fuzzy-matched to the approved list and must contain identical numbers ("200-night" never matches "100-night") | `test_claim_mapping` |
 | Fail closed | Errors, timeouts, quota limits and invalid output route to a reviewer, never to a pass; completed checks are kept for the reviewer | `test_llm_error_fails_closed`, `test_transient_error_retries_then_fails_closed`, `test_fail_closed_keeps_finished_code_checks` |
-| Bounded autonomy | One loop, at most two rewrites, each re-checked from the first step | `test_text_fail_rewrites_then_passes`, `test_two_failed_rewrites_escalate` |
+| Bounded autonomy | One loop, at most two rewrites, each re-checked from the first step; a rewrite may only change fields that contain a quoted problem | `test_fix_keeps_fields_without_a_problem`, `test_text_fail_rewrites_then_passes`, `test_two_failed_rewrites_escalate` |
 | Durable state | Each step is checkpointed in Postgres; a review awaiting approval survives an API restart | Verified locally against Postgres 16 |
 
 ## Rule changes
@@ -93,7 +93,7 @@ A rule edit creates a draft; the live rules are unchanged. "Test this change" ru
 
 ## Quality gate
 
-Each push runs the backend test suite (57 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
+Each push runs the backend test suite (62 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
 
 | Condition | Threshold |
 |---|---|
@@ -134,7 +134,7 @@ Tracked on the Impact page against the baseline derived from the labels:
 | API | FastAPI, Pydantic v2 | Signed role tokens, idempotency keys on decisions; hosted on Render (`render.yaml`) |
 | Workflow | LangGraph | Single bounded graph with a human interrupt and Postgres checkpoints |
 | Hard rules | Python | Banned terms, patterns, length limits, approved-claims matching; 8 of 15 rules need no model |
-| Models | Google Gemini | Fast model for all soft rules in one call; strong model only for uncertain rules, images and rewrites |
+| Models | Google Gemini | Fast model for all soft rules in one call; strong model only for uncertain rules and images; minimal-edit rewrites on the fast model |
 | Model interface | Provider abstraction with record and replay | Model changes are evaluated before they are adopted; CI needs no key |
 | Data | Neon Postgres (SQLite locally) | Rulebooks, reviews, results, append-only audit log, evaluation runs, checkpoints |
 | Integration | n8n (optional) | Example webhook for Slack approvals in `integrations/n8n/` |
@@ -147,7 +147,7 @@ backend/app/
   evals/                    evaluation harness and CI gate
   services.py               reviews, decisions, rule changes, audit log
   main.py                   API
-backend/tests/              57 tests
+backend/tests/              62 tests
 frontend/app/               application pages
 prompts/                    versioned prompts
 seed/                       rulebook, approved claims, 50 labelled ads, images, recorded responses
@@ -201,7 +201,7 @@ Roles are selected in the sidebar: `creative_lead` (rules, evaluations, activity
 ## Limitations
 
 - Labels were drafted with an AI assistant and require review by the team.
-- The Gemini key is on the free tier (20 requests per day for the strong model). When the quota is exhausted, ads are routed to a reviewer. Enable billing or set `MODEL_STRONG` to the fast model before production use.
+- The Gemini key is on the free tier (20 requests per day for the strong model). When the quota is exhausted, ads are routed to a reviewer immediately, without retrying. Enable billing or set `MODEL_STRONG` to the fast model before production use.
 - Data is synthetic: 50 text ads and 15 simplified images. Accuracy on production creative and on video has not been measured.
 - Authentication is a demo role selector with signed tokens; production requires SSO. Schema migrations (Alembic) are not yet in place.
 - Proposed production path: Slack approvals and weekly reporting through n8n, results exported to the BI tool, two weeks in shadow mode with one team before go-live.

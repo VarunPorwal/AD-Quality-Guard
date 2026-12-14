@@ -17,6 +17,10 @@ class TransientLLMError(Exception):
     """429 / 5xx / timeout: safe to retry."""
 
 
+class QuotaExhausted(Exception):
+    """The provider's daily quota is used up: retrying within the request cannot help, so fail closed at once."""
+
+
 class SafetyBlock(Exception):
     """Provider refused / safety-blocked: caller must treat as unsure (fail closed)."""
 
@@ -43,9 +47,14 @@ class GeminiProvider:
                 model=model, contents=parts,
                 config=t.GenerateContentConfig(system_instruction=system, temperature=0,
                                                response_mime_type="application/json",
-                                               response_schema=schema, max_output_tokens=8192))
+                                               response_schema=schema, max_output_tokens=8192,
+                                               # rewrites are short edits that are re-checked anyway: keep thinking low for speed
+                                               **({"thinking_config": t.ThinkingConfig(thinking_level="low")}
+                                                  if task == "rewrite" and model.startswith("gemini-3") else {})))
         except Exception as e:  # map SDK errors
             code = getattr(e, "code", None)
+            if code == 429 and re.search(r"per ?day|PerDay|daily", str(e), re.I):
+                raise QuotaExhausted(f"daily quota used up: {e}") from e
             if code == 429 or (isinstance(code, int) and code >= 500) or "timeout" in str(e).lower():
                 raise TransientLLMError(str(e)) from e
             raise

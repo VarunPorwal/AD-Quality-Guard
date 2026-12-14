@@ -119,3 +119,39 @@ def test_fail_closed_keeps_finished_code_checks(rules, claims):
     assert verdict == "FAIL" and any(r["rule_id"] == "H1" and r["verdict"] == "fail" for r in hist[0]["results"])
     g2, cfg2, ok = run(rules, claims, OK, Boom(S))
     assert saved_results(ok.values)[1] is None  # nothing failed in code: no verdict, a person decides
+
+
+def test_fix_keeps_fields_without_a_problem():
+    from app.graph.build import keep_untouched_fields
+    before = {"headline": "Say goodbye to back pain", "primary_text": "Our mattress relieves back pain in a week. Save 30% today.", "cta": "Buy"}
+    after = {"headline": "Rated 4.8/5 by 20,000+ Customers", "primary_text": "Supports your back. Save 30%. Terms apply.", "cta": "Shop Now"}
+    fails = [{"evidence": "relieves back pain"}, {"evidence": "Save 30% today"}]
+    out = keep_untouched_fields(before, after, fails)
+    assert out["headline"] == before["headline"] and out["cta"] == "Buy"      # untouched fields restored word for word
+    assert out["primary_text"] == after["primary_text"]                        # the field with the problem is fixed
+
+
+def test_fix_may_change_everything_when_a_problem_has_no_location():
+    from app.graph.build import keep_untouched_fields
+    before = {"headline": "Introducing Driftwell", "primary_text": "We make mattresses.", "cta": "Buy"}
+    after = {"headline": "Sleep cooler tonight", "primary_text": "Breathable foams for calm nights.", "cta": "Buy"}
+    assert keep_untouched_fields(before, after, [{"evidence": None}]) == after
+
+
+def test_daily_quota_is_not_retried():
+    from types import SimpleNamespace
+    from app.llm.provider import GeminiProvider, QuotaExhausted
+
+    class E(Exception):
+        code = 429
+    calls = []
+    def boom(**kw):
+        calls.append(1); raise E("429 RESOURCE_EXHAUSTED: GenerateRequestsPerDayPerProjectPerModel-FreeTier")
+    p = GeminiProvider.__new__(GeminiProvider)
+    import google.genai.types as t
+    p.types = t; p.client = SimpleNamespace(models=SimpleNamespace(generate_content=boom))
+    import pytest
+    from app.schemas import RewriteOut
+    with pytest.raises(QuotaExhausted):
+        p.judge(task="rewrite", model="gemini-3.1-flash-lite", schema=RewriteOut, system="s", user="u", payload={}, image=None)
+    assert len(calls) == 1

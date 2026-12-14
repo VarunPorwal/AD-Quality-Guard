@@ -84,6 +84,20 @@ def aggregate_verdict(results: list[RuleResult], rules: dict[str, Rule], conf_fa
     return "UNSURE" if unsure else "PASS"
 
 
+def keep_untouched_fields(before: dict, after: dict, fails: list[dict]) -> dict:
+    """A suggested fix may only change fields that contain a failure. When every failure quotes
+    where it is, fields with no quoted problem are restored exactly as the author wrote them."""
+    fields = ("headline", "primary_text", "cta")
+    ev = [(f.get("evidence") or "").strip().lower() for f in fails]
+    if not ev or any(not e for e in ev):  # a problem without a location may involve the whole ad
+        return after
+    out = dict(after)
+    for k in fields:
+        if not any(e in (before.get(k) or "").lower() for e in ev):
+            out[k] = before.get(k)
+    return out
+
+
 def route_after_aggregate(s: dict, max_rewrites: int) -> str:
     if s.get("failed"):
         return "escalate_to_human"
@@ -253,13 +267,15 @@ def build_graph(deps, router: LLMRouter, s: Settings, *, mode: Literal["live", "
         _, tmpl = load("rewrite")
         system = tmpl.format(claims=claims, failures="\n".join(f"- {f['rule_id']}: {f['reason']} (evidence: {f['evidence']!r})" for f in fails))
         user = f"<ad>\n{st['ad']['headline']}\n{st['ad']['primary_text']}\n{st['ad']['cta']}\n</ad>"
-        cr = router.call(task="rewrite", tier="strong", schema=RewriteOut, system=system, user=user,
+        tier = "fast"  # fixes use the fast Flash model: they are short edits and every fix is re-checked by every rule
+        cr = router.call(task="rewrite", tier=tier, schema=RewriteOut, system=system, user=user,
                          payload={"ad": st["ad"], "failures": fails})
-        new_ad = {**st["ad"], "headline": cr.parsed.headline, "primary_text": cr.parsed.primary_text, "cta": cr.parsed.cta}
+        proposed = {"headline": cr.parsed.headline, "primary_text": cr.parsed.primary_text, "cta": cr.parsed.cta}
+        new_ad = {**st["ad"], **keep_untouched_fields(st["ad"], proposed, fails)}
         rec = {"attempt": st["attempt"] + 1, "before": st["ad"], "after": new_ad, "change_note": cr.parsed.change_note,
                "targets": [f["rule_id"] for f in fails]}
         return {"ad": new_ad, "attempt": st["attempt"] + 1, "rewrites": st["rewrites"] + [rec],
-                "cost_usd": st["cost_usd"] + cr.cost_usd, "strong_calls": st.get("strong_calls", 0) + 1}
+                "cost_usd": st["cost_usd"] + cr.cost_usd, "strong_calls": st.get("strong_calls", 0) + (tier == "strong")}
 
     def hard_fail(st):
         return any(r["verdict"] == "fail" for r in st["det_results"])
