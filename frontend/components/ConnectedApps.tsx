@@ -10,7 +10,7 @@ type Status = {
 
 function Dot({ on }: { on: boolean }) {
   return (
-    <span className={`pill border border-sand-200 bg-sand-50 ${on ? "text-ok" : "text-ink-mute"}`}>
+    <span className={`pill whitespace-nowrap shrink-0 border border-sand-200 bg-sand-50 ${on ? "text-ok" : "text-ink-mute"}`}>
       <span className={`w-2 h-2 rounded-full ${on ? "bg-ok" : "bg-ink-mute"}`} />{on ? "Connected" : "Not connected"}
     </span>
   );
@@ -58,7 +58,7 @@ export default function ConnectedApps() {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="w-10 h-10 rounded-xl grid place-items-center" style={{ background: `${color}1A`, color }}><I size={20} /></span>
-                <h3 className="text-[20px]">{name}</h3>
+                <h3 className="text-[19px] whitespace-nowrap">{name}</h3>
               </div>
               <Dot on={on} />
             </div>
