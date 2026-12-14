@@ -77,6 +77,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         with app.state.ctx.Session() as s:
             yield s
 
+    @app.get("/ping")
+    def ping():  # keep-alive for the hosting plan; no database or model call
+        return {"ok": True}
+
     @app.get("/health")
     def health(s: Session = Depends(session)):
         s.execute(text("select 1")); return {"status": "ok", "provider": cfg.llm_provider}

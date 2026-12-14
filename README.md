@@ -93,7 +93,7 @@ A rule edit creates a draft; the live rules are unchanged. "Test this change" ru
 
 ## Quality gate
 
-Each push runs the backend test suite (63 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
+Each push runs the backend test suite (64 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
 
 | Condition | Threshold |
 |---|---|
@@ -148,7 +148,7 @@ backend/app/
   evals/                    evaluation harness and CI gate
   services.py               reviews, decisions, rule changes, audit log
   main.py                   API
-backend/tests/              63 tests
+backend/tests/              64 tests
 frontend/app/               application pages
 prompts/                    versioned prompts
 seed/                       rulebook, approved claims, 50 labelled ads, images, recorded responses

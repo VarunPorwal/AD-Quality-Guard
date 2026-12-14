@@ -148,3 +148,8 @@ def test_approved_ads_list_shows_the_final_copy(c):
     assert a["id"] == r["id"] and a["approved_by"] == "reviewer"
     assert "cures" not in a["primary_text"]                                     # the approved copy is the fixed one
     assert a["primary_text"] == r["detail"]["final_ad"]["primary_text"]
+
+
+def test_ping_needs_no_auth_and_no_database(c):
+    r = c.get("/ping")
+    assert r.status_code == 200 and r.json() == {"ok": True}
