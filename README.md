@@ -1,6 +1,6 @@
 # Ad Quality Guard
 
-Rule-enforcing review for paid-social ads. Hard brand and legal rules are enforced in code, tone and imagery are judged by a model and measured against the team's own decisions, and nothing is published without a person's approval.
+An AI agent that reviews paid-social ads before they go live. It takes ads from the website, from Slack or from a Google Sheet, enforces the hard brand and legal rules in code, uses a model only for tone and imagery, writes a minimal fix when something breaks, re-checks the fix, and waits for a person to approve. Decisions made in any of those places are written back to all of them.
 
 [![CI](https://github.com/VarunPorwal/AD-Quality-Guard/actions/workflows/ci.yml/badge.svg?branch=claude/gifted-galileo-bmopcs)](https://github.com/VarunPorwal/AD-Quality-Guard/actions/workflows/ci.yml)
 
@@ -9,9 +9,29 @@ Rule-enforcing review for paid-social ads. Hard brand and legal rules are enforc
 | Application | https://ad-quality-guard.vercel.app |
 | API | https://aqg-api.onrender.com ([health](https://aqg-api.onrender.com/health)) |
 | Database | Neon Postgres |
+| Integrations | Slack (`/checkad`, live updates, approve in Slack) · Google Sheets (rows checked and written back) |
+| Demo video | [1:47 walkthrough](docs/demo/ad-quality-guard-demo.mp4) · [script](docs/demo/script.md) |
 | Documents | [PRD](PRD.md) · [Design decisions](docs/decisions.md) · [Deployment](DEPLOY.md) |
 
 Prepared for the Puffy *AI Agent Engineer, Internal Workflows* case study. Seed data uses a fictional brand, Driftwell Sleep. No Puffy names, logos or photography are used. The interface uses a navy and blue palette with a light and a dark mode.
+
+## Two-minute tour
+
+| Where | Do this | What happens |
+|---|---|---|
+| Website | Open **Check an ad**, paste *"Our mattress cures back pain. Try it for 100 nights."* and press Check | Each step of the run lights up live. The code rules catch the health claim, the agent rewrites only that phrase, every rule runs again on the fix, and **Approve with suggested fix** appears. Approved ads land on **Approved ads**, ready to copy or export as CSV |
+| Slack | Type `/checkad` in the review channel | A form opens. The agent posts one message and edits it as each step finishes, then shows **Approve** and **Send back**. Clicking a button resumes the paused review |
+| Google Sheets | Add a row to the **Ad drafts** tab and leave Status empty | Within about 20 seconds the row is checked and the status, problems and suggested fix are written back. The same ad is posted to Slack. Once approved, the row turns Approved and the final copy is added to **Ready to publish** |
+
+## Why this is an agent and not a prompt
+
+| Property | How it shows up |
+|---|---|
+| Acts through tools | A rules engine, two model tiers, a vision model, a rewrite step, the Slack Web API and the Google Sheets API |
+| Starts work on its own | Watches the sheet for new rows and listens for Slack commands, in addition to the website |
+| Keeps state | Every review is a LangGraph thread checkpointed in Postgres; it pauses at the human step and resumes from Slack, the sheet's approval or the website, even after a restart |
+| Bounded | One loop with at most two rewrites, each re-checked from the first rule; a rewrite may only touch the fields that contain a quoted problem |
+| Safe by construction | The verdict is computed in code, a failing hard rule can never be approved, errors route to a person, and every action is written to an append-only log |
 
 ## Problem
 
@@ -58,7 +78,7 @@ Precision and recall are measured on the "fail" class. n/a: no ad in the set fai
 **Interpretation**
 
 - The rules enforced in code are exact. The weakness is the tone judge: S3 and S2 over-flag ads that already fail a hard rule. Overall verdicts remain correct because the hard rule decides, but the extra flags add noise for reviewers. The next step is to tighten the S3 rubric through the rule-change process below and re-measure.
-- Production volume is too low to judge impact yet (6 live checks). The decision rule on the Impact page reports "collecting data".
+- Production volume is too low to judge impact yet (about 15 live checks). The decision rule on the Impact page reports "collecting data".
 - Live checks that need a rewrite take longer: each rewrite is a full second pass, and the API runs on a free tier that sleeps when idle. Rewrites were moved to the fast model with low thinking after a 42 s check was observed with the strong model.
 - The labels in `seed/golden_set.jsonl` were drafted with an AI assistant and must be reviewed by the team before these figures are used for a go-live decision.
 
@@ -66,13 +86,13 @@ Precision and recall are measured on the "fail" class. n/a: no ad in the set fai
 
 ```mermaid
 flowchart LR
-    A[Ad submitted] --> B[Code checks<br/>8 hard rules]
+    A[Ad submitted<br/>website, Slack or sheet] --> B[Code checks<br/>8 hard rules]
     B --> C[Tone check<br/>fast model]
     C -->|unsure| D[Second opinion<br/>strong model]
     C --> E[Image check<br/>vision model]
     D --> E
     E --> F{Verdict<br/>computed in code}
-    F -->|pass| G[Reviewer approves<br/>or sends back]
+    F -->|pass| G[Reviewer approves or sends back<br/>on the website or in Slack]
     F -->|text fails, under 2 attempts| H[Suggested rewrite]
     H -->|full re-check| B
     F -->|image fails, attempts used,<br/>unsure, or any error| I[Escalated to reviewer]
@@ -149,7 +169,7 @@ Endpoints: `POST /integrations/slack/commands`, `POST /integrations/slack/intera
 | Models | Google Gemini | Fast model for all soft rules in one call; strong model only for uncertain rules and images; minimal-edit rewrites on the fast model |
 | Model interface | Provider abstraction with record and replay | Model changes are evaluated before they are adopted; CI needs no key |
 | Data | Neon Postgres (SQLite locally) | Rulebooks, reviews, results, append-only audit log, evaluation runs, checkpoints |
-| Integration | n8n (optional) | Example webhook for Slack approvals in `integrations/n8n/` |
+| Integrations | Slack Web API, Google Sheets API | Signed Slack requests, a service account for the sheet, a background watcher for new rows; best effort, never changes a verdict. An n8n example is kept in `integrations/n8n/` |
 
 ```
 backend/app/
@@ -157,6 +177,7 @@ backend/app/
   graph/build.py            review graph: routing, verdict, rewrite loop, human interrupt
   llm/                      provider interface (Gemini, offline, record/replay) and router
   evals/                    evaluation harness and CI gate
+  integrations/             Slack and Google Sheets clients and the hub that connects them to reviews
   services.py               reviews, decisions, rule changes, audit log
   main.py                   API
 backend/tests/              72 tests
@@ -216,4 +237,5 @@ Roles are selected in the sidebar: `creative_lead` (rules, evaluations, activity
 - The Gemini key is on the free tier (20 requests per day for the strong model). When the quota is exhausted, ads are routed to a reviewer immediately, without retrying. Enable billing or set `MODEL_STRONG` to the fast model before production use.
 - Data is synthetic: 50 text ads and 15 simplified images. Accuracy on production creative and on video has not been measured.
 - Authentication is a demo role selector with signed tokens; production requires SSO. Schema migrations (Alembic) are not yet in place.
-- Proposed production path: Slack approvals and weekly reporting through n8n, results exported to the BI tool, two weeks in shadow mode with one team before go-live.
+- Slack and Google Sheets are connected; publishing to Meta Ads Manager is not. The proposed next step is to create approved ads as paused drafts through the Meta Marketing API, then run two weeks in shadow mode with one team before go-live.
+- The API runs on a free tier that sleeps when idle; a keep-alive check on `/ping` (no database or model call) keeps it awake during demos.
