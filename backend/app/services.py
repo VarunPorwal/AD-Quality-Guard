@@ -262,22 +262,42 @@ def sync_review(s: Session, rev: db.Review, graph, cfg: dict, elapsed_ms: int | 
     s.commit()
 
 
-def create_review(ctx, s: Session, headline, primary_text, cta, has_promo, image: bytes | None, actor: str) -> db.Review:
+def start_review(s: Session, headline, primary_text, cta, has_promo, image: bytes | None, actor: str):
+    """Store the ad and an empty review; return what run_review needs."""
     rv = active_version(s)
     ad = db.Ad(headline=headline, primary_text=primary_text, cta=cta, has_promo=has_promo, image=image, submitted_by=actor,
                content_hash=hashlib.sha256((headline + primary_text + cta + str(has_promo)).encode() + (image or b"")).hexdigest())
     s.add(ad); s.flush(); ad.image_ref = f"db:{ad.id}" if image else None
     rev = db.Review(ad_id=ad.id, rulebook_version_id=rv.id, prompt_version=prompt_version(), trace_id=db.uid())
     s.add(rev); s.flush(); s.commit()
+    state = new_state(rev.id, {"headline": headline, "primary_text": primary_text, "cta": cta, "has_promo": has_promo,
+                               "image_ref": ad.image_ref}, rv.version)
+    return rev, state
+
+
+def run_review(ctx, s: Session, rev: db.Review, state: dict):
+    """Run the review graph, yielding one event per finished step so callers can show live progress.
+    The stored review is identical whether or not the events are consumed."""
     cfg = {"configurable": {"thread_id": rev.id}}
     t0 = time.time()
     try:
-        ctx.graph.invoke(new_state(rev.id, {"headline": headline, "primary_text": primary_text, "cta": cta, "has_promo": has_promo,
-                                            "image_ref": ad.image_ref}, rv.version), cfg)
+        for upd in ctx.graph.stream(state, cfg, stream_mode="updates"):
+            for node, out in (upd or {}).items():
+                if node.startswith("__"):
+                    continue
+                out = out or {}
+                yield {"step": node, "attempt": out.get("attempt"), "error": bool(out.get("failed")),
+                       "ms": int((time.time() - t0) * 1000)}
         sync_review(s, rev, ctx.graph, cfg, int((time.time() - t0) * 1000))
     except Exception as e:  # fail closed
         rev.status, rev.escalated, rev.detail = "NEEDS_HUMAN", True, {"errors": [f"graph: {e}"]}
         audit(s, "system", "review.error", "review", rev.id, error=str(e)); s.commit()
+
+
+def create_review(ctx, s: Session, headline, primary_text, cta, has_promo, image: bytes | None, actor: str) -> db.Review:
+    rev, state = start_review(s, headline, primary_text, cta, has_promo, image, actor)
+    for _ in run_review(ctx, s, rev, state):
+        pass
     return rev
 
 

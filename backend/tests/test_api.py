@@ -106,3 +106,30 @@ def test_audit_feed_enriches_reviews(c):
     feed = c.get("/audit", headers=H(c)).json()
     assert any(e["entity"] == "review" and e.get("headline") == GOOD["headline"] for e in feed)
     assert c.get("/audit", headers=H(c, "viewer")).status_code == 403
+
+
+def _stream(c, data):
+    import json
+    r = c.post("/reviews/stream", data=data, headers=H(c))
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/x-ndjson")
+    return [json.loads(l) for l in r.text.splitlines() if l.strip()]
+
+def test_review_stream_reports_steps_then_same_result(c):
+    ev = _stream(c, GOOD)
+    assert "started" in ev[0] and ev[-1]["done"] is True
+    steps = [e["step"] for e in ev if "step" in e]
+    assert steps[:3] == ["load_context", "deterministic_checks", "text_judge_fast"]
+    assert steps.index("vision_judge") < steps.index("aggregate")
+    final = ev[-1]["review"]
+    assert final == c.get(f"/reviews/{final['id']}", headers=H(c)).json()
+    assert final["status"] == "AWAITING_APPROVAL"
+
+def test_review_stream_with_rewrite_matches_plain_endpoint(c):
+    bad = dict(GOOD, primary_text="Our mattress cures back pain.")
+    ev = _stream(c, bad)
+    streamed, plain = ev[-1]["review"], c.post("/reviews", data=bad, headers=H(c)).json()
+    for k in ("verdict", "status", "attempts"):
+        assert streamed[k] == plain[k]
+    steps = [e["step"] for e in ev if "step" in e]
+    assert steps.count("rewrite") == streamed["attempts"]
+    assert steps.count("deterministic_checks") == streamed["attempts"] + 1  # every fix is re-checked from the start

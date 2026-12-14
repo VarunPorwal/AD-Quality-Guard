@@ -1,7 +1,9 @@
-import logging
+import json, logging
 from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
@@ -151,6 +153,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if image.content_type not in ("image/png", "image/jpeg") or len(data) > MAX_IMG:
                 raise HTTPException(422, "image must be PNG/JPG and <= 5MB")
         return svc.review_view(s, svc.create_review(ctx(), s, headline, primary_text, cta, has_promo, data, role))
+
+    @app.post("/reviews/stream")
+    async def reviews_stream(headline: str = Form(...), primary_text: str = Form(...), cta: str = Form(...),
+                             has_promo: bool = Form(False), image: UploadFile | None = File(None),
+                             role=Depends(auth.require(*auth.ANY))):
+        """Same as POST /reviews, but sends one JSON line per finished step, then the full review."""
+        data = None
+        if image and image.filename:
+            data = await image.read()
+            if image.content_type not in ("image/png", "image/jpeg") or len(data) > MAX_IMG:
+                raise HTTPException(422, "image must be PNG/JPG and <= 5MB")
+
+        def events():
+            with ctx().Session() as s:  # own session: it must outlive the request handler
+                rev, state = svc.start_review(s, headline, primary_text, cta, has_promo, data, role)
+                yield json.dumps({"started": rev.id, "has_image": data is not None}) + "\n"
+                for ev in svc.run_review(ctx(), s, rev, state):
+                    yield json.dumps(ev) + "\n"
+                s.refresh(rev)
+                yield json.dumps({"done": True, "review": jsonable_encoder(svc.review_view(s, rev))}) + "\n"
+
+        return StreamingResponse(events(), media_type="application/x-ndjson",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @app.get("/reviews/{rid}")
     def reviews_get(rid: str, s: Session = Depends(session), _=Depends(auth.require(*auth.ANY))):
