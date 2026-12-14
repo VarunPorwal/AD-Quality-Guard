@@ -10,7 +10,7 @@ An AI agent that reviews paid-social ads before they go live. It takes ads from 
 | API | https://aqg-api.onrender.com ([health](https://aqg-api.onrender.com/health)) |
 | Database | Neon Postgres |
 | Integrations | Slack (`/checkad`, live updates, approve in Slack) · Google Sheets (rows checked and written back) |
-| Demo video | [1:47 walkthrough](docs/demo/ad-quality-guard-demo.mp4) · [script](docs/demo/script.md) |
+| Demo video | [1:49 walkthrough](docs/demo/ad-quality-guard-demo.mp4) · [script](docs/demo/script.md) |
 | Documents | [PRD](PRD.md) · [Design decisions](docs/decisions.md) · [Deployment](DEPLOY.md) |
 
 Prepared for the Puffy *AI Agent Engineer, Internal Workflows* case study. Seed data uses a fictional brand, Driftwell Sleep. No Puffy names, logos or photography are used. The interface uses a navy and blue palette with a light and a dark mode.
