@@ -51,7 +51,7 @@ export default function Queue() {
     const idx = shown.findIndex((r) => r.id === cur.id);
     try {
       await api(`/reviews/${cur.id}/decision`, { json: { action, ...extra }, idem: true });
-      setFlash(action === "APPROVE" ? "Approved and published." : action === "REJECT" ? "Sent back." : "Thanks, your feedback was recorded.");
+      setFlash(action === "APPROVE" ? "Approved. It is now in Approved ads." : action === "REJECT" ? "Sent back." : "Thanks, your feedback was recorded.");
       setOv({ rule: "", reason: "" });
       const xs = await load();
       if (action !== "OVERRIDE") { const rest = xs.filter((r: any) => r.id !== cur.id); setSel((rest[Math.min(idx, rest.length - 1)] ?? null)?.id ?? null); }
@@ -106,7 +106,7 @@ export default function Queue() {
             {cur ? (
               <ReviewCard key={cur.id} r={cur}>
                 <div className="flex flex-wrap gap-3 items-center">
-                  <button className="btn !px-6" disabled={busy || kindOf(cur) === "fix" || cur.verdict !== "PASS"} title={kindOf(cur) === "fix" ? "This ad still breaks a rule, so it can only be sent back" : ""} onClick={() => act("APPROVE")}>Approve and publish</button>
+                  <button className="btn !px-6" disabled={busy || kindOf(cur) === "fix" || cur.verdict !== "PASS"} title={kindOf(cur) === "fix" ? "This ad still breaks a rule, so it can only be sent back" : ""} onClick={() => act("APPROVE")}>Approve</button>
                   <button className="btn-ghost" disabled={busy} onClick={() => act("REJECT", { reason: "rejected by reviewer" })}>Send back</button>
                   <details className="ml-auto">
                     <summary className="cursor-pointer text-[14.5px] link list-none">Think a result is wrong?</summary>

@@ -177,6 +177,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return StreamingResponse(events(), media_type="application/x-ndjson",
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
+    @app.get("/approved")
+    def approved(s: Session = Depends(session), _=Depends(auth.require(*auth.ANY))):
+        return svc.approved_ads(s)
+
     @app.get("/reviews/{rid}")
     def reviews_get(rid: str, s: Session = Depends(session), _=Depends(auth.require(*auth.ANY))):
         rev = s.get(db.Review, rid)

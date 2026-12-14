@@ -136,3 +136,15 @@ def test_review_stream_with_rewrite_matches_plain_endpoint(c):
     det = [e for e in ev if e.get("step") == "deterministic_checks"]
     assert det[0]["checked"] > 0 and det[0]["issues"] >= 1       # the original breaks a brand rule
     assert det[-1]["issues"] == 0                                  # the fix passes them all
+
+
+def test_approved_ads_list_shows_the_final_copy(c):
+    bad = dict(GOOD, primary_text="Our mattress cures back pain.")
+    r = c.post("/reviews", data=bad, headers=H(c)).json()
+    assert r["status"] == "AWAITING_APPROVAL" and r["attempts"] == 1          # fixed by the checker
+    assert c.get("/approved", headers=H(c)).json() == []
+    c.post(f"/reviews/{r['id']}/decision", json={"action": "APPROVE"}, headers=H(c, "reviewer", **{"Idempotency-Key": "ap1"}))
+    [a] = c.get("/approved", headers=H(c)).json()
+    assert a["id"] == r["id"] and a["approved_by"] == "reviewer"
+    assert "cures" not in a["primary_text"]                                     # the approved copy is the fixed one
+    assert a["primary_text"] == r["detail"]["final_ad"]["primary_text"]

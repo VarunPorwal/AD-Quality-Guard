@@ -361,6 +361,22 @@ def review_view(s: Session, rev: db.Review) -> dict:
             "results": results, "rewrites": rws}
 
 
+def approved_ads(s: Session) -> list[dict]:
+    """Approved ads, newest approval first, with the exact copy that was approved (after any accepted fix)."""
+    rows = s.execute(select(db.Review, db.Approval).join(db.Approval, db.Approval.review_id == db.Review.id)
+                     .where(db.Review.status == "APPROVED", db.Approval.action == "APPROVE")
+                     .order_by(db.Approval.created_at.desc())).all()
+    out = []
+    for rev, ap in rows:
+        ad = s.get(db.Ad, rev.ad_id)
+        final = (rev.detail or {}).get("final_ad") or {}
+        out.append({"id": rev.id, "approved_at": ap.created_at, "approved_by": ap.actor, "attempts": rev.attempts,
+                    "rulebook_version": s.get(db.RulebookVersion, rev.rulebook_version_id).version, "has_image": bool(ad.image),
+                    "headline": final.get("headline", ad.headline), "primary_text": final.get("primary_text", ad.primary_text),
+                    "cta": final.get("cta", ad.cta), "has_promo": ad.has_promo})
+    return out
+
+
 # ------------------------------------------------------------------ metrics
 def dashboard(s: Session) -> dict:
     revs = s.scalars(select(db.Review).where(db.Review.status != "RUNNING")).all()

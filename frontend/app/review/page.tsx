@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, apiStream } from "@/lib/api";
 import { Empty, Err, PageHeader } from "@/components/Shell";
 import ReviewCard from "@/components/ReviewCard";
+import DecisionBar from "@/components/DecisionBar";
 import ReviewProgress, { Progress, applyEvent, startProgress } from "@/components/ReviewProgress";
 
 export default function Review() {
@@ -52,7 +53,7 @@ export default function Review() {
         <div>
           {prog && <div className="mb-5"><ReviewProgress p={prog} elapsed={elapsed} /></div>}
           {busy && !res ? <div className="skeleton h-64" />
-            : res ? <ReviewCard r={res} /> : !prog && <Empty title="Your result will appear here" sub="You'll see a pass or fail, the exact words that caused any problem, and a suggested fix." />}
+            : res ? <ReviewCard key={res.id} r={res}><DecisionBar r={res} /></ReviewCard> : !prog && <Empty title="Your result will appear here" sub="You'll see a pass or fail, the exact words that caused any problem, and a suggested fix." />}
         </div>
       </div>
     </>

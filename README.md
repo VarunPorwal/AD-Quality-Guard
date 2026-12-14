@@ -93,7 +93,7 @@ A rule edit creates a draft; the live rules are unchanged. "Test this change" ru
 
 ## Quality gate
 
-Each push runs the backend test suite (62 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
+Each push runs the backend test suite (63 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
 
 | Condition | Threshold |
 |---|---|
@@ -118,8 +118,9 @@ Tracked on the Impact page against the baseline derived from the labels:
 | Page | Audience | Purpose |
 |---|---|---|
 | Home | All | Start a check, see pending decisions and the most common rule failures |
-| Check an ad | Marketers | Submit copy and an optional image; receive a verdict, the exact words at issue and a suggested fix |
+| Check an ad | Marketers, reviewers | Submit copy and an optional image; watch each check run live; receive a verdict, the exact words at issue and a suggested fix; reviewers can approve or send back on the spot |
 | Waiting for you | Reviewers | Inbox of checked ads; approve, send back or report an incorrect result |
+| Approved ads | All | Every approved ad with its final copy, approver and rules version; copy the text or download a CSV for the ad platform (`GET /approved`) |
 | Rules | All | Each rule in plain language with passing and failing examples; editing for leads |
 | Impact | Leads | Performance against the baseline and the rollout decision |
 | Accuracy | Leads | Per-rule agreement and every disagreement with quoted evidence |
@@ -147,7 +148,7 @@ backend/app/
   evals/                    evaluation harness and CI gate
   services.py               reviews, decisions, rule changes, audit log
   main.py                   API
-backend/tests/              62 tests
+backend/tests/              63 tests
 frontend/app/               application pages
 prompts/                    versioned prompts
 seed/                       rulebook, approved claims, 50 labelled ads, images, recorded responses

@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, BarChart3, BookOpen, Cloud, FilePen, GitBranch, History, Home, Inbox, Moon, Sun, Target } from "lucide-react";
+import { ArrowRight, BadgeCheck, BarChart3, BookOpen, Cloud, FilePen, GitBranch, History, Home, Inbox, Moon, Sun, Target } from "lucide-react";
 import { api } from "@/lib/api";
 
-const NAV: [string, string, any][] = [["/overview", "Home", Home], ["/review", "Check an ad", FilePen], ["/queue", "Waiting for you", Inbox], ["/rulebook", "Rules", BookOpen]];
+const NAV: [string, string, any][] = [["/overview", "Home", Home], ["/review", "Check an ad", FilePen], ["/queue", "Waiting for you", Inbox], ["/approved", "Approved ads", BadgeCheck], ["/rulebook", "Rules", BookOpen]];
 const ADMIN: [string, string, any][] = [["/dashboard", "Impact", BarChart3], ["/evals", "Accuracy", Target], ["/activity", "Activity", History], ["/workflow", "How it works", GitBranch]];
 const ROLES: [string, string][] = [["creative_lead", "Creative lead"], ["reviewer", "Reviewer"], ["viewer", "Viewer"]];
 
