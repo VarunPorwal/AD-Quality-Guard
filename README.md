@@ -93,7 +93,7 @@ A rule edit creates a draft; the live rules are unchanged. "Test this change" ru
 
 ## Quality gate
 
-Each push runs the backend test suite (64 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
+Each push runs the backend test suite (72 tests) and the 50-ad evaluation twice: once with the offline provider and once replaying the recorded Gemini responses. The build fails if any of the following holds:
 
 | Condition | Threshold |
 |---|---|
@@ -127,6 +127,17 @@ Tracked on the Impact page against the baseline derived from the labels:
 | Activity | Leads | Append-only log of checks, decisions, rule changes and evaluations |
 | How it works | All | Interactive view of the review graph |
 
+## Integrations
+
+The same review agent takes work from three places and reports decisions back to all of them. Each integration turns on when its settings are present, and an outage in Slack or Google never changes a review's result.
+
+| App | What it does | Settings |
+|---|---|---|
+| Slack | `/checkad` opens a form. The agent posts one message per ad in the review channel and edits it live as each step runs, then shows Approve and Send back buttons that resume the paused review. Ads checked on the website or in the sheet are posted too, and a decision made anywhere updates the message. Requests are verified with Slack's signing secret. | `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, `SLACK_CHANNEL_ID` |
+| Google Sheets | New rows in the Ad drafts tab are picked up within about 20 seconds, checked, and the status, problems and suggested fix are written back to the row. Approved ads are added to the Ready to publish tab. The tabs are created on first run. | `GOOGLE_SHEET_ID` and the service account key as the secret file `google-service-account.json` |
+
+Endpoints: `POST /integrations/slack/commands`, `POST /integrations/slack/interactions`, `GET /integrations/status`, `POST /integrations/sheets/sync`. The Home page shows which apps are connected.
+
 ## Architecture
 
 | Layer | Technology | Notes |
@@ -148,7 +159,7 @@ backend/app/
   evals/                    evaluation harness and CI gate
   services.py               reviews, decisions, rule changes, audit log
   main.py                   API
-backend/tests/              64 tests
+backend/tests/              72 tests
 frontend/app/               application pages
 prompts/                    versioned prompts
 seed/                       rulebook, approved claims, 50 labelled ads, images, recorded responses
