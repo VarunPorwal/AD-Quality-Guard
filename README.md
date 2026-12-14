@@ -2,6 +2,8 @@
 
 An AI agent that reviews paid-social ads before they go live. It takes ads from the website, from Slack or from a Google Sheet, enforces the hard brand and legal rules in code, uses a model only for tone and imagery, writes a minimal fix when something breaks, re-checks the fix, and waits for a person to approve. Decisions made in any of those places are written back to all of them.
 
+**[Watch the 2-minute demo](https://youtu.be/JFcszuhffIk)** · [Open the live app](https://ad-quality-guard.vercel.app)
+
 [![CI](https://github.com/VarunPorwal/AD-Quality-Guard/actions/workflows/ci.yml/badge.svg?branch=claude/gifted-galileo-bmopcs)](https://github.com/VarunPorwal/AD-Quality-Guard/actions/workflows/ci.yml)
 
 | | |
@@ -10,7 +12,7 @@ An AI agent that reviews paid-social ads before they go live. It takes ads from 
 | API | https://aqg-api.onrender.com ([health](https://aqg-api.onrender.com/health)) |
 | Database | Neon Postgres |
 | Integrations | Slack (`/checkad`, live updates, approve in Slack) · Google Sheets (rows checked and written back) |
-| Demo video | [1:49 walkthrough](docs/demo/ad-quality-guard-demo.mp4) · [script](docs/demo/script.md) |
+| Demo video | [Watch on YouTube (1:49)](https://youtu.be/JFcszuhffIk) · [video file](docs/demo/ad-quality-guard-demo.mp4) · [script](docs/demo/script.md) |
 | Documents | [PRD](PRD.md) · [Design decisions](docs/decisions.md) · [Deployment](DEPLOY.md) |
 
 Prepared for the Puffy *AI Agent Engineer, Internal Workflows* case study. Seed data uses a fictional brand, Driftwell Sleep. No Puffy names, logos or photography are used. The interface uses a navy and blue palette with a light and a dark mode.

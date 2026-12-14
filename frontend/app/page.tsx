@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Clock, Highlighter, PenLine, UserCheck } from "lucide-react";
+import { ArrowRight, Clock, Highlighter, PenLine, PlayCircle, UserCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { Chip, Err, statusLabel } from "@/components/Shell";
 import { useRuleNames } from "@/lib/rules";
@@ -62,6 +62,7 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/review" className="btn !px-7 !py-3.5 !text-[16.5px]">Check an ad <ArrowRight size={18} /></Link>
               {q.length > 0 && <Link href="/queue" className="btn-ghost !px-7 !py-3.5 !text-[16.5px] !bg-sand-50/70">Review {q.length} waiting</Link>}
+              <a href="https://youtu.be/JFcszuhffIk" target="_blank" rel="noreferrer" className="btn-ghost !px-7 !py-3.5 !text-[16.5px] !bg-sand-50/70"><PlayCircle size={18} /> Watch the 2-minute demo</a>
             </div>
           </div>
           <div className="hidden xl:flex justify-end"><LastChecked r={last} /></div>

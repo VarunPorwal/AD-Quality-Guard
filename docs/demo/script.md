@@ -1,5 +1,7 @@
 # Demo video script
 
+Watch: https://youtu.be/JFcszuhffIk
+
 Length 1:49, 1920x1080. Voiceover generated with the open Kokoro model (voice af_heart); captions burned in.
 
 The website scenes are live recordings of the production app. The Google Sheets result and the Slack `/checkad` form are real screenshots with zooms and highlights added. Animated panels built from a real run (row 2 of the sheet, review 8984f6b7de25) show a row being picked up, the Slack message updating live as each step finishes, and the sheet, website and activity log updating together after approval.
